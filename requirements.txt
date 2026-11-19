@@ -1,0 +1,12 @@
+# Core (rules, classical ML, GUI) - enough to run the app locally
+numpy
+pandas
+scikit-learn
+xgboost
+streamlit>=1.50
+altair
+
+# Only needed for the GPU training steps (Colab already has torch + transformers)
+torch
+transformers
+peft

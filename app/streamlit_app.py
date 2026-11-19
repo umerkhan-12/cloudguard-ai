@@ -1,0 +1,766 @@
+"""CloudGuard AI - demo GUI.
+
+    streamlit run app/streamlit_app.py
+
+Pages: Overview, IAM policy scanner, Terraform scanner, Results (model vs
+rules), Method and limits.  Works with whatever has been trained so far: the
+rule engines need nothing, each model appears once its files exist.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from cloudguard import config as C  # noqa: E402
+from cloudguard import iam_data as D  # noqa: E402
+from cloudguard import predict as P  # noqa: E402
+from cloudguard import tf_data, tf_rules  # noqa: E402
+from cloudguard.metrics import load_results  # noqa: E402
+
+st.set_page_config(page_title="CloudGuard AI", page_icon=":shield:", layout="wide")
+
+# One colour per system family, fixed order (never reassigned by rank or filter).
+FAMILY = {"rules": "Security rules", "classical": "Classical ML", "neural": "Fine-tuned encoder",
+          "generative": "Generative LLM", "hybrid": "Hybrid"}
+FAMILY_COLOR = {"Security rules": "#2a78d6", "Classical ML": "#eb6834",
+                "Fine-tuned encoder": "#1baf7a", "Generative LLM": "#eda100", "Hybrid": "#e87ba4"}
+INK, MUTED, GRID = "#0b0b0b", "#898781", "#e1e0d9"
+GOOD, BAD = "#0ca30c", "#d03b3b"
+SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+
+st.markdown("""
+<style>
+.block-container {padding-top: 2.2rem; max-width: 1250px;}
+.cg-card {border: 1px solid #e1e0d9; border-radius: 10px; padding: 14px 16px; background: #fcfcfb;
+          height: 100%;}
+.cg-card h4 {margin: 0 0 6px 0; font-size: 0.82rem; font-weight: 600; color: #52514e;
+             letter-spacing: .02em; text-transform: uppercase;}
+.cg-verdict {font-size: 1.02rem; font-weight: 700; margin: 0; white-space: nowrap;}
+.cg-sub {font-size: 0.85rem; color: #52514e; margin: 4px 0 0 0;}
+.cg-chip {display: inline-block; border: 1px solid #c3c2b7; border-radius: 999px; padding: 1px 10px;
+          margin: 2px 4px 2px 0; font-size: 0.8rem; color: #0b0b0b; background: #f9f9f7;}
+.cg-banner {border-radius: 10px; padding: 12px 16px; margin: 4px 0 14px 0; font-weight: 600;}
+</style>
+""", unsafe_allow_html=True)
+
+
+# --------------------------------------------------------------------- data
+def _results_stamp() -> float:
+    return max((p.stat().st_mtime for p in C.RESULTS.glob("*.json")), default=0.0)
+
+
+@st.cache_data(show_spinner=False)
+def results(_stamp: float) -> dict:
+    return load_results(C.RESULTS)
+
+
+@st.cache_data(show_spinner=False)
+def iam_samples() -> dict:
+    out = {"test": [], "ood": []}
+    if C.IAM_JSON.exists():
+        out["test"] = D.load_splits()["test"]
+    if C.IAM_OOD.exists():
+        out["ood"] = D.load_ood()
+    return out
+
+
+@st.cache_data(show_spinner=False)
+def tf_samples() -> pd.DataFrame:
+    if not C.TF_GOLD.exists():
+        return pd.DataFrame(columns=["tf_code", "rules"])
+    df = tf_data.load_csv(C.TF_GOLD)
+    df = df[df["tf_code"].str.len().between(150, 4000)]
+    bad = df[df["rules"].apply(len) > 0].head(40)
+    ok = df[df["rules"].apply(len) == 0].head(15)
+    return pd.concat([bad, ok]).reset_index(drop=True)
+
+
+RES = results(_results_stamp())
+
+
+def systems(task: str) -> list[dict]:
+    order = ["rules", "classical", "neural", "generative", "hybrid"]
+    rows = [r for r in RES.values() if r.get("task") == task and "binary" in r]
+    return sorted(rows, key=lambda r: (order.index(r["family"]), r["system"]))
+
+
+def short(system: str) -> str:
+    """Compact system name for chart axes."""
+    for key, name in (("Expert rules", "Expert rules"), ("Naive rules", "Naive rules"),
+                      ("XGBoost (", "XGBoost"), ("TF-IDF", "TF-IDF + LR"), ("Hybrid", "Hybrid"),
+                      ("zero-shot", "LLM zero-shot"), ("LoRA", "LLM + LoRA"),
+                      ("Fine-tuned", "CodeBERT"), ("Lightweight rules", "Our rules")):
+        if key in system:
+            return name
+    return system
+
+
+# ------------------------------------------------------------------ helpers
+def verdict_card(title: str, verdict: int | None, sub: str = "") -> str:
+    if verdict is None:
+        body = '<p class="cg-verdict" style="color:#898781">Not trained yet</p>'
+    elif verdict:
+        body = f'<p class="cg-verdict" style="color:{BAD}">&#9888; Misconfigured</p>'
+    else:
+        body = f'<p class="cg-verdict" style="color:{GOOD}">&#10003; Compliant</p>'
+    return f'<div class="cg-card"><h4>{title}</h4>{body}<p class="cg-sub">{sub}</p></div>'
+
+
+def chips(items) -> str:
+    def esc(x) -> str:        # keep Markdown from eating '*' and '_' inside the chip
+        return (str(x).replace("&", "&amp;").replace("<", "&lt;").replace("*", "&#42;")
+                .replace("_", "&#95;").replace("`", "&#96;"))
+    return "".join(f'<span class="cg-chip">{esc(i)}</span>' for i in items) or         '<span class="cg-sub">none</span>'
+
+
+def truth_banner(label: int, tags: list[str]) -> None:
+    if label:
+        st.markdown(f'<div class="cg-banner" style="background:#fbeaea;color:{BAD}">'
+                    f'&#9888; Ground truth: misconfigured &nbsp; {chips(tags)}</div>',
+                    unsafe_allow_html=True)
+    else:
+        st.markdown(f'<div class="cg-banner" style="background:#e8f6e8;color:#006300">'
+                    f'&#10003; Ground truth: compliant</div>', unsafe_allow_html=True)
+
+
+def _axes(df: pd.DataFrame, value: str, label: str, title: str, domain) -> alt.Chart:
+    return alt.Chart(df).encode(
+        y=alt.Y(f"{label}:N", sort=None, title=None,
+                axis=alt.Axis(labelLimit=330, labelColor=INK, ticks=False, domain=False)),
+        x=alt.X(f"{value}:Q", title=title, scale=alt.Scale(domain=list(domain), nice=False),
+                axis=alt.Axis(gridColor=GRID, domainColor="#c3c2b7", labelColor=MUTED,
+                              titleColor=MUTED, tickCount=5)))
+
+
+def _family_color(df: pd.DataFrame, color_by: str | None):
+    if not color_by:
+        return alt.value(FAMILY_COLOR["Security rules"])
+    present = [f for f in FAMILY_COLOR if f in set(df[color_by])]
+    return alt.Color(f"{color_by}:N", title=None,
+                     scale=alt.Scale(domain=present, range=[FAMILY_COLOR[f] for f in present]),
+                     legend=alt.Legend(orient="top", labelColor=INK, columns=3, labelLimit=150))
+
+
+def hbar(df: pd.DataFrame, value: str, label: str, title: str,
+         color_by: str | None = "Family") -> alt.Chart:
+    """Horizontal bars from a zero baseline, value printed at the bar end."""
+    base = _axes(df, value, label, title, (0, 1.18))
+    tips = [alt.Tooltip(f"{label}:N"), alt.Tooltip(f"{value}:Q", format=".3f")]
+    bars = base.mark_bar(height=18, cornerRadiusEnd=4).encode(
+        color=_family_color(df, color_by), tooltip=tips)
+    text = base.mark_text(align="left", dx=6, color=INK, fontSize=12).encode(
+        text=alt.Text(f"{value}:Q", format=".3f"))
+    return alt.layer(bars, text).properties(height=34 * len(df) + 115).configure_view(stroke=None)
+
+
+def dotplot(df: pd.DataFrame, value: str, label: str, title: str, lo: str, hi: str,
+            domain=(0.5, 1.04), color_by: str | None = "Family") -> alt.Chart:
+    """Point estimate with its interval.  Dots (unlike bars) may use a cut axis."""
+    base = _axes(df, value, label, title, domain)
+    tips = [alt.Tooltip(f"{label}:N"), alt.Tooltip(f"{value}:Q", format=".3f"),
+            alt.Tooltip(f"{lo}:Q", format=".3f", title="95% interval low"),
+            alt.Tooltip(f"{hi}:Q", format=".3f", title="95% interval high")]
+    scale = alt.Scale(domain=list(domain), nice=False)
+    span = base.mark_rule(strokeWidth=3, color="#c3c2b7", clip=True).encode(
+        x=alt.X(f"{lo}:Q", scale=scale), x2=f"{hi}:Q", tooltip=tips)
+    dots = base.mark_point(filled=True, size=150, opacity=1, stroke="#fcfcfb", strokeWidth=2,
+                           clip=True).encode(color=_family_color(df, color_by), tooltip=tips)
+    text = base.mark_text(align="left", dx=9, color=INK, fontSize=12).encode(
+        x=alt.X(f"{hi}:Q", scale=scale), text=alt.Text(f"{value}:Q", format=".3f"))
+    return alt.layer(span, dots, text).properties(height=38 * len(df) + 115).configure_view(
+        stroke=None)
+
+
+def metric_table(rows: list[dict], split: str = "test") -> pd.DataFrame:
+    out = []
+    for r in rows:
+        b = r["binary"].get(split)
+        if not b:
+            continue
+        out.append({"System": r["system"], "Family": FAMILY[r["family"]],
+                    "Macro-F1": b["macro_f1"], "CI low": b["macro_f1_ci95"][0],
+                    "CI high": b["macro_f1_ci95"][1], "Precision": b["precision"],
+                    "Recall": b["recall"], "F1": b["f1"], "PR-AUC": b.get("pr_auc"),
+                    "False alarms": b["confusion"]["fp"], "Missed": b["confusion"]["fn"]})
+    return pd.DataFrame(out)
+
+
+def show_table(df: pd.DataFrame, pct_cols=()) -> None:
+    fmt = {c: st.column_config.NumberColumn(format="%.3f") for c in df.columns
+           if df[c].dtype.kind == "f"}
+    st.dataframe(df, hide_index=True, width="stretch", column_config=fmt)
+
+
+# ================================================================== pages
+def page_overview() -> None:
+    st.title("CloudGuard AI")
+    st.markdown("**Detecting risky AWS IAM policies and Terraform configurations with machine "
+                "learning, and comparing the models against security rules.**")
+    iam = metric_table(systems("iam"))
+    tf = systems("terraform")
+    c = st.columns(4)
+    if len(iam):
+        best = iam.sort_values("Macro-F1", ascending=False).iloc[0]
+        rules = iam[iam["System"].str.startswith("Expert")]
+        naive = iam[iam["System"].str.startswith("Naive")]
+        c[0].metric("Best IAM system (macro-F1)", f"{best['Macro-F1']:.3f}", best["System"],
+                    delta_color="off", delta_arrow="off")
+        if len(rules):
+            c[1].metric("Expert rules (macro-F1)", f"{rules.iloc[0]['Macro-F1']:.3f}",
+                        "11 hand-written checks", delta_color="off", delta_arrow="off")
+        if len(naive):
+            c[2].metric("Naive wildcard rule", f"{naive.iloc[0]['Macro-F1']:.3f}",
+                        f"{int(naive.iloc[0]['False alarms'])} false alarms", delta_color="off", delta_arrow="off")
+    if tf:
+        best_tf = max(tf, key=lambda r: r["multilabel"]["test_common_rules"]["micro_f1"])
+        c[3].metric("Best Terraform (micro-F1)",
+                    f"{best_tf['multilabel']['test_common_rules']['micro_f1']:.3f}",
+                    best_tf["system"], delta_color="off", delta_arrow="off")
+    if not len(iam):
+        st.warning("No results yet. Run `python -m cloudguard.train_classical --task all` first.")
+
+    st.subheader("What the project does")
+    a, b, c3 = st.columns(3)
+    a.markdown("#### 1. Two kinds of input\n"
+               "- **IAM policies** (JSON): who may do what in an AWS account.\n"
+               "- **Terraform files**: infrastructure written as code.\n\n"
+               "Both are where real cloud breaches start: one `*` too many.")
+    b.markdown("#### 2. Four kinds of detector\n"
+               "- **Security rules**: hand-written checks, like a linter.\n"
+               "- **Classical ML**: XGBoost and TF-IDF models.\n"
+               "- **Fine-tuned CodeBERT**: reads the raw text.\n"
+               "- **LoRA-tuned LLM**: *generates* the audit as JSON.")
+    c3.markdown("#### 3. One fair comparison\n"
+                "Same test data, same metrics for every detector: macro-F1, precision, recall, "
+                "PR-AUC.\n\nPlus a hand-written challenge set to see what still works on "
+                "policies the models never saw the style of.")
+
+    st.subheader("What is trained on this machine")
+    avail = P.available()
+    rows = [
+        ("IAM", "Expert rules", "Ready", "no training needed"),
+        ("IAM", "XGBoost", "Ready" if avail["iam_xgboost"] else "Missing", "train_classical (seconds, CPU)"),
+        ("IAM", "TF-IDF + logistic regression", "Ready" if avail["iam_tfidf"] else "Missing", "train_classical"),
+        ("IAM", "Fine-tuned CodeBERT", "Ready" if avail["iam_codebert"] else "Train on Colab", "Colab GPU notebook"),
+        ("IAM", "LoRA-tuned LLM", "Results recorded" if "iam_llm_lora" in RES else "Train on Colab", "Colab GPU notebook"),
+        ("Terraform", "Lightweight rules", "Ready", "no training needed"),
+        ("Terraform", "TF-IDF + logistic regression", "Ready" if avail["tf_tfidf"] else "Missing", "train_classical"),
+        ("Terraform", "Fine-tuned CodeBERT", "Ready" if avail["tf_codebert"] else "Train on Colab", "Colab GPU notebook"),
+    ]
+    show_table(pd.DataFrame(rows, columns=["Input", "Detector", "Status", "How it is produced"]))
+
+
+# ------------------------------------------------------------- IAM scanner
+def page_iam() -> None:
+    st.title("IAM policy scanner")
+    st.caption("Paste a policy or pick a sample. Every available detector scans it; "
+               "you see where they agree and where they do not.")
+    samples = iam_samples()
+    left, right = st.columns([5, 6], gap="large")
+
+    with left:
+        source = st.radio("Policy source", ["Dataset test sample", "Challenge set (hand-written)",
+                                            "Paste my own"], horizontal=True)
+        rec = None
+        if source == "Dataset test sample" and samples["test"]:
+            only_bad = st.toggle("Show misconfigured samples first", value=True)
+            pool = sorted(samples["test"], key=lambda r: -r["label"] if only_bad else 0)
+            rec = st.selectbox("Sample", pool, format_func=lambda r: r["entity_name"])
+        elif source.startswith("Challenge") and samples["ood"]:
+            rec = st.selectbox("Sample", samples["ood"],
+                               format_func=lambda r: f"{r['entity_name']} - {r['note'][:60]}")
+        default = json.dumps(
+            D.clean_policy(rec["policy_document"]) if rec else
+            {"Version": "2012-10-17", "Statement": [
+                {"Effect": "Allow", "Action": "s3:*", "Resource": "*"}]}, indent=2)
+        text = st.text_area("Policy JSON (statement names are removed before scanning)", default,
+                            height=330, key=f"pol-{rec['profile_id'] if rec else 'own'}")
+        ctx0 = D.record_context(rec) if rec else P.default_context()
+        c1, c2, c3 = st.columns(3)
+        env = c1.selectbox("Environment", ["prod", "staging", "dev", "sandbox"],
+                           index=["prod", "staging", "dev", "sandbox"].index(ctx0["environment"]))
+        entity = c2.selectbox("Entity", ["role", "user"],
+                              index=["role", "user"].index(ctx0["entity_type"]))
+        mfa = c3.toggle("MFA enabled", value=ctx0["mfa_enabled"])
+        use_bert = st.toggle("Also run fine-tuned CodeBERT (slower on CPU)",
+                             value=P.available()["iam_codebert"],
+                             disabled=not P.available()["iam_codebert"])
+
+    try:
+        policy = D.parse_policy_input(text)
+    except (ValueError, json.JSONDecodeError) as e:
+        right.error(f"Cannot read this policy: {e}")
+        return
+    ctx = {**ctx0, "environment": env, "entity_type": entity, "mfa_enabled": mfa}
+    scan = P.scan_iam(policy, ctx, use_codebert=use_bert)
+    edited = rec is not None and D.policy_hash(policy) != D.policy_hash(rec["policy_document"])
+
+    with right:
+        if rec and not edited:
+            truth_banner(rec["label"], rec.get("vulnerabilities", []))
+            if rec.get("note"):
+                st.caption(f"Why: {rec['note']}")
+        elif edited:
+            st.info("You edited the sample, so its original label no longer applies.")
+
+        cards = [("Expert rules", scan["rules"]["verdict"],
+                  f"{len(scan['rules']['findings'])} finding(s)")]
+        for key, name in (("xgboost", "XGBoost"), ("tfidf", "TF-IDF + LR"),
+                          ("codebert", "CodeBERT")):
+            if key in scan:
+                cards.append((name, scan[key]["verdict"], f"risk score {scan[key]['score']:.2f}"))
+        stored = {}
+        if rec and not edited:
+            for r in systems("iam"):
+                if r["family"] in ("neural", "generative"):
+                    p = (r.get("test_predictions") or {}).get(rec["profile_id"]) or \
+                        (r.get("ood_predictions") or {}).get(rec["profile_id"])
+                    if p and not (r["family"] == "neural" and "codebert" in scan):
+                        stored[r["system"]] = p
+        for name, p in stored.items():
+            cards.append((name, p["verdict"], "recorded during Colab training"))
+        cols = st.columns(min(4, len(cards)))
+        for i, (name, v, sub) in enumerate(cards):
+            cols[i % len(cols)].markdown(verdict_card(name, v, sub), unsafe_allow_html=True)
+            if i % len(cols) == len(cols) - 1 and i < len(cards) - 1:
+                st.write("")
+                cols = st.columns(min(4, len(cards)))
+
+        ag = scan["agreement"]
+        st.write("")
+        if ag["unanimous"]:
+            st.success(f"All {ag['systems']} live detectors agree.")
+        else:
+            st.warning(f"Detectors disagree: {ag['flagged_by']} of {ag['systems']} flag this policy. "
+                       "Disagreements are where a second opinion earns its keep.")
+
+        st.subheader("Rule findings")
+        finds = sorted(scan["rules"]["findings"], key=lambda f: SEVERITY_ORDER[f["severity"]])
+        if finds:
+            show_table(pd.DataFrame([{
+                "Severity": f["severity"].upper(), "Rule": f["rule_id"], "Finding": f["title"],
+                "Statement": "whole policy" if f["statement"] < 0 else f"#{f['statement'] + 1}",
+                "Detail": f["detail"], "Fix": f["fix"]} for f in finds]))
+        else:
+            st.write("No rule fired.")
+
+        if "xgboost" in scan:
+            st.subheader("What the XGBoost model looked at")
+            x = scan["xgboost"]
+            st.markdown("Predicted vulnerability tags: " + chips(x["tags"]), unsafe_allow_html=True)
+            why = pd.DataFrame(x["why"])
+            if len(why):
+                why["Direction"] = why["effect"].apply(
+                    lambda e: "raises risk" if e > 0 else "lowers risk")
+                why["Feature"] = why.apply(lambda r: f"{r['feature']} = {r['value']:g}", axis=1)
+                chart = alt.Chart(why).mark_bar(height=16, cornerRadiusEnd=4).encode(
+                    y=alt.Y("Feature:N", sort=None, title=None,
+                            axis=alt.Axis(labelLimit=340, labelColor=INK, ticks=False, domain=False)),
+                    x=alt.X("effect:Q", title="contribution to the risk score (log-odds)",
+                            axis=alt.Axis(gridColor=GRID, labelColor=MUTED, titleColor=MUTED)),
+                    color=alt.Color("Direction:N", title=None, scale=alt.Scale(
+                        domain=["raises risk", "lowers risk"],
+                        range=["#eb6834", "#2a78d6"]), legend=alt.Legend(orient="top")),
+                    tooltip=["Feature", alt.Tooltip("effect:Q", format="+.2f"), "Direction"],
+                ).properties(height=34 * len(why) + 60).configure_view(stroke=None)
+                st.altair_chart(chart, width="stretch")
+        if "tfidf" in scan and scan["tfidf"]["why"]:
+            with st.expander("Tokens the text model reacted to"):
+                show_table(pd.DataFrame(scan["tfidf"]["why"]).rename(
+                    columns={"token": "Token", "effect": "Weight towards misconfigured"}))
+
+
+# ------------------------------------------------------- Terraform scanner
+def page_terraform() -> None:
+    st.title("Terraform scanner")
+    st.caption("The dataset's labels come from the tfsec and Terrascan scanners. So here the "
+               "question is: how well do a few dozen hand-written checks, and a model that only "
+               "reads the text, reproduce a full scanner?")
+    samples = tf_samples()
+    left, right = st.columns([5, 6], gap="large")
+    with left:
+        source = st.radio("Source", ["Gold test sample", "Paste my own"], horizontal=True)
+        row = None
+        if source == "Gold test sample" and len(samples):
+            def label(i):
+                r = samples.iloc[i]
+                types = sorted({b.type for b in tf_rules.parse_blocks(r["tf_code"])})[:3]
+                state = f"{len(r['rules'])} violation(s)" if r["rules"] else "clean"
+                return f"#{i + 1}  {', '.join(types) or 'snippet'}  ({state})"
+            idx = st.selectbox("Sample", range(len(samples)), format_func=label)
+            row = samples.iloc[idx]
+        default = row["tf_code"] if row is not None else (
+            'resource "aws_s3_bucket" "logs" {\n  bucket = "my-app-logs"\n}\n\n'
+            'resource "aws_security_group" "web" {\n  name = "web"\n  ingress {\n'
+            '    from_port   = 22\n    to_port     = 22\n    protocol    = "tcp"\n'
+            '    cidr_blocks = ["0.0.0.0/0"]\n  }\n}\n')
+        code = st.text_area("Terraform code", default, height=460,
+                            key=f"tf-{idx if row is not None else 'own'}")
+        use_bert = st.toggle("Also run fine-tuned CodeBERT (slower on CPU)",
+                             value=P.available()["tf_codebert"],
+                             disabled=not P.available()["tf_codebert"])
+    if not code.strip():
+        right.info("Paste some Terraform code to scan.")
+        return
+    scan = P.scan_terraform(code, use_codebert=use_bert)
+    truth = set(row["rules"]) if row is not None and code == row["tf_code"] else None
+
+    with right:
+        cards = [("Lightweight rules", scan["rules"]["verdict"],
+                  f"{len(scan['rules']['rules'])} rule ID(s)")]
+        for key, name in (("tfidf", "TF-IDF + LR"), ("codebert", "CodeBERT")):
+            if key in scan:
+                cards.append((name, scan[key]["verdict"],
+                              f"any-violation score {scan[key]['score']:.2f}"))
+        if truth is not None:
+            cards.insert(0, ("Scanner label (truth)", int(bool(truth)), f"{len(truth)} rule ID(s)"))
+        for col, (name, v, sub) in zip(st.columns(len(cards)), cards):
+            col.markdown(verdict_card(name, v, sub).replace("Misconfigured", "Violations")
+                         .replace("Compliant", "Clean"), unsafe_allow_html=True)
+        st.write("")
+        st.markdown("Resources found: " + chips(scan["resources"][:10]), unsafe_allow_html=True)
+
+        st.subheader("Rule findings")
+        if scan["rules"]["findings"]:
+            show_table(pd.DataFrame([{"Rule ID": f["rule_id"], "Check": f["title"],
+                                      "Resource": f["resource"], "Line": f["line"], "Fix": f["fix"]}
+                                     for f in scan["rules"]["findings"]]))
+        else:
+            st.write("No rule fired.")
+
+        ids = set(scan["rules"]["rules"]) | (truth or set())
+        for key in ("tfidf", "codebert"):
+            if key in scan:
+                ids |= set(scan[key]["rules"])
+        if ids:
+            st.subheader("Rule by rule: who flagged what")
+            mark = lambda on: "yes" if on else "-"  # noqa: E731
+            rows = []
+            for rid in sorted(ids):
+                r = {"Rule ID": rid, "Check": C.rule_title(rid)}
+                if truth is not None:
+                    r["Scanner (truth)"] = mark(rid in truth)
+                r["Our rules"] = mark(rid in scan["rules"]["rules"]) \
+                    if rid in tf_rules.IMPLEMENTED else "not covered"
+                for key, name in (("tfidf", "TF-IDF + LR"), ("codebert", "CodeBERT")):
+                    if key in scan:
+                        r[name] = mark(rid in scan[key]["rules"])
+                rows.append(r)
+            show_table(pd.DataFrame(rows))
+        if "tfidf" in scan:
+            with st.expander("Model's most likely rule IDs (with scores)"):
+                show_table(pd.DataFrame(scan["codebert" if "codebert" in scan else "tfidf"]["ranked"])
+                           .rename(columns={"rule": "Rule ID", "title": "Check", "score": "Score",
+                                            "flagged": "Above threshold"}))
+
+
+# ------------------------------------------------------------------ results
+def page_results() -> None:
+    st.title("Results: models vs security rules")
+    iam_rows, tf_rows = systems("iam"), systems("terraform")
+    if not iam_rows:
+        st.warning("No results yet. Run `python -m cloudguard.train_classical --task all`.")
+        return
+    tabs = st.tabs(["IAM headline", "Per vulnerability", "Unseen policy styles", "Label leakage",
+                    "Terraform", "Fine-tuning", "Disagreements"])
+
+    # ---- headline -----------------------------------------------------------
+    with tabs[0]:
+        df = metric_table(iam_rows).sort_values("Macro-F1", ascending=False)
+        stats = RES.get("iam_dataset_stats", {})
+        n_te = stats.get("splits", {}).get("test", {})
+        st.markdown(f"**Task:** is the policy misconfigured? Test split: {n_te.get('n', '?')} "
+                    f"policies, {n_te.get('misconfigured', '?')} misconfigured. "
+                    "Dots show macro-F1, the line its 95% bootstrap interval (axis starts at 0.5).")
+        st.altair_chart(dotplot(df, "Macro-F1", "System", "macro-F1 on the test split",
+                                "CI low", "CI high"), width="stretch")
+        st.caption("The intervals overlap for the top systems: with a test set this small, "
+                   "differences of one or two points are not statistically meaningful.")
+        show_table(df.drop(columns=["CI low", "CI high"]))
+
+        cv = RES.get("iam_cross_validation")
+        if cv:
+            st.subheader("5-fold cross-validation (all 1,000 policies)")
+            cvd = pd.DataFrame([{"System": k, "Macro-F1 (mean)": v["macro_f1"]["mean"],
+                                 "Std": v["macro_f1"]["std"], "Precision": v["precision"]["mean"],
+                                 "Recall": v["recall"]["mean"]} for k, v in cv["systems"].items()])
+            show_table(cvd.sort_values("Macro-F1 (mean)", ascending=False))
+            st.caption("Each fold keeps identical policies together, so no policy is seen in both "
+                       "training and testing.")
+
+        curves = []
+        for r in iam_rows:
+            pc = r["binary"]["test"].get("pr_curve")
+            if pc and not r["system"].startswith("Naive"):
+                curves += [{"System": r["system"], "Recall": rc, "Precision": pr}
+                           for pr, rc in zip(pc["precision"], pc["recall"])]
+        if curves:
+            st.subheader("Precision-recall curves")
+            cdf = pd.DataFrame(curves)
+            names = list(dict.fromkeys(cdf["System"]))
+            palette = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]
+            line = alt.Chart(cdf).mark_line(strokeWidth=2).encode(
+                x=alt.X("Recall:Q", scale=alt.Scale(domain=[0, 1]),
+                        axis=alt.Axis(gridColor=GRID, labelColor=MUTED, titleColor=MUTED)),
+                y=alt.Y("Precision:Q", scale=alt.Scale(domain=[0.2, 1.01]),
+                        axis=alt.Axis(gridColor=GRID, labelColor=MUTED, titleColor=MUTED)),
+                color=alt.Color("System:N", title=None, scale=alt.Scale(
+                    domain=names, range=palette[:len(names)]),
+                    legend=alt.Legend(orient="bottom", columns=2, labelLimit=400, labelColor=INK)),
+                tooltip=["System", alt.Tooltip("Recall:Q", format=".2f"),
+                         alt.Tooltip("Precision:Q", format=".2f")],
+            ).properties(height=360).configure_view(stroke=None)
+            st.altair_chart(line, width="stretch")
+
+    # ---- per vulnerability --------------------------------------------------
+    with tabs[1]:
+        st.markdown("**Task:** which of the 11 vulnerability types are present? F1 per type, "
+                    "per system. Darker = better.")
+        cells = []
+        for r in iam_rows:
+            if r["system"].startswith("Naive"):
+                continue
+            for tag, m in r["multilabel"]["test"]["per_label"].items():
+                cells.append({"System": short(r["system"]), "Vulnerability": C.IAM_VULN_INFO[tag][0],
+                              "F1": m["f1"], "Support": m["support"]})
+        cdf = pd.DataFrame(cells)
+        base = alt.Chart(cdf).encode(
+            x=alt.X("System:N", title=None, sort=None,
+                    axis=alt.Axis(labelAngle=0, labelLimit=160, labelColor=INK, orient="top",
+                                  ticks=False, domain=False)),
+            y=alt.Y("Vulnerability:N", title=None, sort=None,
+                    axis=alt.Axis(labelLimit=300, labelColor=INK)))
+        heat = base.mark_rect(stroke="#fcfcfb", strokeWidth=2).encode(
+            color=alt.Color("F1:Q", scale=alt.Scale(domain=[0, 1], range=["#cde2fb", "#0d366b"]),
+                            legend=alt.Legend(title="F1", orient="right")),
+            tooltip=["System", "Vulnerability", alt.Tooltip("F1:Q", format=".2f"), "Support"])
+        txt = base.mark_text(fontSize=12).encode(
+            text=alt.Text("F1:Q", format=".2f"),
+            color=alt.condition("datum.F1 > 0.55", alt.value("#ffffff"), alt.value(INK)))
+        st.altair_chart((heat + txt).properties(height=430).configure_view(stroke=None),
+                        width="stretch")
+        st.caption("The two hard types depend on context, not on a visible pattern: 'no MFA on "
+                   "privileged operations' and 'guardrail conditions removed'. Rules cannot see "
+                   "what was removed; the learned models pick up part of it.")
+        ml = pd.DataFrame([{"System": r["system"],
+                            "Macro-F1 (tags)": r["multilabel"]["test"]["macro_f1"],
+                            "Micro-F1 (tags)": r["multilabel"]["test"]["micro_f1"],
+                            "Exact match": r["multilabel"]["test"]["exact_match"]}
+                           for r in iam_rows if not r["system"].startswith("Naive")])
+        show_table(ml.sort_values("Macro-F1 (tags)", ascending=False))
+
+    # ---- OOD ----------------------------------------------------------------
+    with tabs[2]:
+        st.markdown("**Does it still work on policies written by a person?** 40 hand-written "
+                    "policies (20 safe, 20 risky) in real-world styles the training data never "
+                    "used: other services, partial wildcards, trust policies.")
+        te, ood = metric_table(iam_rows, "test"), metric_table(iam_rows, "ood")
+        if len(ood):
+            both = te[["System", "Family", "Macro-F1"]].merge(
+                ood[["System", "Macro-F1", "False alarms", "Missed"]], on="System",
+                suffixes=(" (dataset test)", " (challenge set)"))
+            both["Drop"] = both["Macro-F1 (dataset test)"] - both["Macro-F1 (challenge set)"]
+            both = both.sort_values("Macro-F1 (challenge set)", ascending=False)
+            a, b = st.columns(2)
+            a.altair_chart(hbar(both, "Macro-F1 (dataset test)", "System",
+                                "macro-F1, dataset test split"), width="stretch")
+            b.altair_chart(hbar(both, "Macro-F1 (challenge set)", "System",
+                                "macro-F1, challenge set"), width="stretch")
+            show_table(both)
+            st.caption("The challenge set was written by the project author after the rule engine "
+                       "was frozen. It is small and illustrative, not a benchmark: 40 policies "
+                       "means one mistake moves the score by about 2.5 points.")
+
+    # ---- leakage ------------------------------------------------------------
+    with tabs[3]:
+        leak, stats = RES.get("iam_leakage"), RES.get("iam_dataset_stats", {})
+        st.markdown("**The dataset gives the answer away in the statement names.** "
+                    f"{stats.get('positives_with_revealing_sid', '?')} of "
+                    f"{stats.get('n_misconfigured', '?')} misconfigured policies contain a statement "
+                    "named after its flaw (`AdminAccess`, `PassAnyRole`, `DeleteNoMFA` ...); "
+                    f"{stats.get('negatives_with_revealing_sid', '?')} compliant policies do.")
+        if leak:
+            rows = [("Model that sees ONLY the statement names", leak["names_only_model"]),
+                    ("Text model trained with names, tested with names",
+                     leak["trained_with_sid_tested_with_sid"]),
+                    ("Same model, names removed at test time",
+                     leak["trained_with_sid_tested_without_sid"]),
+                    ("Our text model (names removed everywhere)", leak["clean_model_no_sid"])]
+            ldf = pd.DataFrame([{"Setting": n, "Macro-F1": m["macro_f1"], "Recall": m["recall"],
+                                 "Missed": m["confusion"]["fn"]} for n, m in rows])
+            st.altair_chart(hbar(ldf, "Macro-F1", "Setting", "macro-F1 on the test split",
+                                 color_by=None), width="stretch")
+            show_table(ldf)
+            st.markdown("A model that never looks at permissions, only at names, scores as well as "
+                        "a real one. And a model trained with names misses about twice as many risky "
+                        "policies once the names are taken away. So every model in this project is trained and tested with statement "
+                        "names removed and statement order normalised.")
+            st.markdown("Most revealing tokens: " + chips(leak["top_leaky_tokens"]),
+                        unsafe_allow_html=True)
+
+    # ---- terraform ----------------------------------------------------------
+    with tabs[4]:
+        if not tf_rows:
+            st.info("No Terraform results yet.")
+        else:
+            src = tf_rows[-1]["meta"].get("train_source", "")
+            st.markdown("**Task:** reproduce the scanner's findings from raw Terraform text. "
+                        f"Test set: the published gold split. Models trained on: {src}.")
+            tdf = pd.DataFrame([{
+                "System": r["system"], "Family": FAMILY[r["family"]],
+                "Any violation (macro-F1)": r["binary"]["test"]["macro_f1"],
+                "Shared rules (micro-F1)": r["multilabel"]["test_common_rules"]["micro_f1"],
+                "Shared rules (macro-F1)": r["multilabel"]["test_common_rules"]["macro_f1"],
+                "All learned rules (micro-F1)": r["multilabel"]["test"]["micro_f1"],
+                "Training rows": r["meta"].get("n_train")} for r in tf_rows])
+            a, b = st.columns(2)
+            a.altair_chart(hbar(tdf, "Any violation (macro-F1)", "System",
+                                "any violation, macro-F1"), width="stretch")
+            b.altair_chart(hbar(tdf, "Shared rules (micro-F1)", "System",
+                                "which rule IDs, micro-F1"), width="stretch")
+            show_table(tdf)
+            st.caption(f"'Shared rules' = the {tf_rows[0]['meta'].get('n_common_rules')} rule IDs "
+                       "that both our hand-written checks and the models cover, the like-for-like "
+                       "comparison. Remember the labels were made by a rule-based scanner, so rules "
+                       "have a home advantage here.")
+            per = []
+            for r in tf_rows:
+                for rid, m in r["multilabel"]["test_common_rules"]["per_label"].items():
+                    per.append({"Rule ID": rid, "Check": C.rule_title(rid), "System": r["system"],
+                                "F1": m["f1"], "Support": m["support"]})
+            pdf = pd.DataFrame(per).pivot_table(index=["Rule ID", "Check", "Support"],
+                                                columns="System", values="F1").reset_index()
+            st.subheader("F1 per rule ID")
+            show_table(pdf.sort_values("Support", ascending=False))
+
+    # ---- fine-tuning --------------------------------------------------------
+    with tabs[5]:
+        neural = [r for r in RES.values() if r.get("family") in ("neural", "generative")]
+        if not neural:
+            st.info("Nothing here yet. Run the Colab notebook "
+                    "(`notebooks/CloudGuard_Colab_Training.ipynb`) on a GPU, then copy the "
+                    "downloaded `results/` and `artifacts/` folders into this project.")
+        zs, lora = RES.get("iam_llm_zeroshot"), RES.get("iam_llm_lora")
+        if zs and lora:
+            st.subheader("Generative LLM: before and after LoRA fine-tuning")
+            m = lora["meta"]
+            st.markdown(f"Base model `{m.get('model')}`. LoRA trains "
+                        f"{m.get('trainable_params', 0) / 1e6:.1f}M of "
+                        f"{m.get('total_params', 0) / 1e6:.0f}M parameters "
+                        f"({100 * m.get('trainable_params', 0) / max(1, m.get('total_params', 1)):.2f}%) "
+                        f"in {m.get('train_seconds', 0) / 60:.1f} minutes.")
+            c = st.columns(4)
+            for col, name, key in ((c[0], "Macro-F1", "macro_f1"), (c[1], "Precision", "precision"),
+                                   (c[2], "Recall", "recall")):
+                before, after = zs["binary"]["test"][key], lora["binary"]["test"][key]
+                col.metric(name, f"{after:.3f}", f"{after - before:+.3f} vs zero-shot")
+            c[3].metric("Valid JSON answers", f"{lora['meta'].get('valid_json_rate', 0):.0%}",
+                        f"{lora['meta'].get('valid_json_rate', 0) - zs['meta'].get('valid_json_rate', 0):+.0%} vs zero-shot")
+            ex = pd.DataFrame([{"Expected": a["truth"], "Zero-shot answer": b["generated"],
+                                "After LoRA": a["generated"]}
+                               for a, b in zip(lora["meta"].get("examples", []),
+                                               zs["meta"].get("examples", []))])
+            if len(ex):
+                st.markdown("Example answers on test policies:")
+                show_table(ex)
+        hist = []
+        for r in neural:
+            for h in r["meta"].get("history", []):
+                hist.append({"Model": f"{r['task']}: {r['system']}", "Epoch": h["epoch"],
+                             "Training loss": h["train_loss"]})
+        if hist:
+            st.subheader("Training loss per epoch")
+            hdf = pd.DataFrame(hist)
+            for name, g in hdf.groupby("Model"):
+                st.markdown(f"**{name}**")
+                st.altair_chart(alt.Chart(g).mark_line(point=alt.OverlayMarkDef(size=70),
+                                                       strokeWidth=2, color="#2a78d6").encode(
+                    x=alt.X("Epoch:O", axis=alt.Axis(labelAngle=0, labelColor=MUTED, titleColor=MUTED)),
+                    y=alt.Y("Training loss:Q", axis=alt.Axis(gridColor=GRID, labelColor=MUTED,
+                                                             titleColor=MUTED)),
+                    tooltip=["Epoch", alt.Tooltip("Training loss:Q", format=".4f")],
+                ).properties(height=220).configure_view(stroke=None), width="stretch")
+
+    # ---- disagreements ------------------------------------------------------
+    with tabs[6]:
+        st.markdown("**Test policies where at least one detector is wrong.** This is the most "
+                    "useful table for discussing strengths and weaknesses.")
+        test = {r["profile_id"]: r for r in iam_samples()["test"]}
+        cols = [r for r in iam_rows if r.get("test_predictions") and not r["system"].startswith("Naive")]
+        rows = []
+        for pid, rec in test.items():
+            preds = {short(r["system"]): r["test_predictions"].get(pid, {}).get("verdict")
+                     for r in cols}
+            if any(v is not None and v != rec["label"] for v in preds.values()):
+                row = {"Policy": rec["entity_name"],
+                       "Truth": "misconfigured" if rec["label"] else "compliant",
+                       "Injected flaws": ", ".join(rec.get("vulnerabilities", [])) or "-"}
+                for name, v in preds.items():
+                    row[name] = "-" if v is None else (
+                        "correct" if v == rec["label"] else
+                        "MISSED" if rec["label"] else "FALSE ALARM")
+                rows.append(row)
+        if rows:
+            show_table(pd.DataFrame(rows))
+            st.caption(f"{len(rows)} of {len(test)} test policies. Look each one up in the IAM "
+                       "scanner page to see why.")
+        else:
+            st.write("Every detector is right on every test policy.")
+
+
+# ------------------------------------------------------------------- method
+def page_method() -> None:
+    st.title("Method and limits")
+    stats = RES.get("iam_dataset_stats", {})
+    st.markdown(f"""
+### Data
+| Dataset | What it is | Size | Labels |
+|---|---|---|---|
+| AWS IAM Policy Configuration Profiles (Mendeley Data, DOI 10.17632/3pddspdv4v.1, CC BY 4.0) | Synthetic IAM policies | {stats.get('n_records', 1000)} policies, {stats.get('n_misconfigured', 300)} misconfigured | compliant / misconfigured + 11 vulnerability tags |
+| IaC Violation Detection (github.com/ManassehV2/IaC_Violation_Detection) | Real Terraform files from GitHub | train / eval / gold splits | rule IDs reported by tfsec and Terrascan |
+| Challenge set (this project) | 40 hand-written IAM policies | 20 safe, 20 risky | same labels |
+
+### Steps taken to keep the comparison fair
+1. **Statement names removed.** They reveal the label, so every model sees policies without them.
+2. **Statement order normalised.** Injected statements were always last.
+3. **Duplicate-safe split.** Identical policies ({stats.get('n_records', 1000) - stats.get('unique_policies', 965)} duplicates) always stay in the same split.
+4. **Same test rows and same metric code for every system**, plus 5-fold cross-validation.
+5. **Rules were frozen before** the challenge set was written; thresholds are tuned on validation data only.
+
+### The detectors
+- **Expert rules**: 11 deterministic checks written from IAM security practice. No training.
+- **XGBoost**: 39 engineered features computed from the policy (counts of wildcards, conditions, risky actions ...).
+- **TF-IDF + logistic regression**: bag of policy tokens.
+- **CodeBERT** (fine-tuned on a Colab GPU): one multi-task head, verdict + tags.
+- **Qwen2.5-Coder + LoRA** (Colab GPU): generates the audit as JSON; compared with the same model before fine-tuning.
+- **Hybrid**: a policy is flagged if either the rules or XGBoost flag it.
+
+### Limits to state openly
+- The IAM dataset is **synthetic and template-based**. High scores show a model learned the generator, not that it would catch real incidents. The challenge set is the evidence for that gap.
+- About 13 misconfigured policies **look identical to compliant ones** (the injected flaw changed nothing visible), so no detector can reach 100%.
+- The test split has {stats.get('splits', {}).get('test', {}).get('misconfigured', 45)} misconfigured policies; confidence intervals are wide.
+- **Terraform labels were produced by rule-based scanners**, so a model can at best imitate them; it cannot be shown to be better than them on this data.
+- The Terraform rule engine reads text without resolving variables or modules; CodeBERT truncates long files to 512 tokens.
+- The challenge set is small and was written by the same person who wrote the rules.
+""")
+
+
+PAGES = {"Overview": page_overview, "IAM policy scanner": page_iam,
+         "Terraform scanner": page_terraform, "Results: models vs rules": page_results,
+         "Method and limits": page_method}
+with st.sidebar:
+    st.markdown("## CloudGuard AI")
+    choice = st.radio("Page", list(PAGES), label_visibility="collapsed")
+    st.divider()
+    st.caption("Gen AI course project. Detects risky AWS IAM policies and Terraform "
+               "configurations with ML and compares the models against security rules.")
+PAGES[choice]()

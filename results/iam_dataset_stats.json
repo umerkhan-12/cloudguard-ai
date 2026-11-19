@@ -1,0 +1,37 @@
+{
+ "key": "iam_dataset_stats",
+ "task": "iam",
+ "family": "stats",
+ "n_records": 1000,
+ "n_misconfigured": 300,
+ "splits": {
+  "train": {
+   "n": 700,
+   "misconfigured": 210
+  },
+  "val": {
+   "n": 152,
+   "misconfigured": 45
+  },
+  "test": {
+   "n": 148,
+   "misconfigured": 45
+  }
+ },
+ "unique_policies": 965,
+ "positives_with_revealing_sid": 275,
+ "negatives_with_revealing_sid": 0,
+ "tag_counts": {
+  "full_admin": 43,
+  "wildcard_action": 83,
+  "wildcard_resource": 200,
+  "public_principal": 49,
+  "passrole_wildcard": 39,
+  "privilege_escalation": 47,
+  "notaction_allow": 46,
+  "missing_encryption": 48,
+  "no_mfa_on_privileged": 41,
+  "cross_account_no_externalid": 39,
+  "no_condition_constraints": 50
+ }
+}

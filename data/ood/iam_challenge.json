@@ -1,0 +1,1306 @@
+{
+ "description": "Hand-written IAM challenge set (20 compliant, 20 misconfigured). Written by the project author; illustrative, not a benchmark.",
+ "policies": [
+  {
+   "profile_id": "ood-01",
+   "entity_name": "s3-reports-reader",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::acme-reports/finance/*"
+     },
+     {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::acme-reports",
+      "Condition": {
+       "StringLike": {
+        "s3:prefix": [
+         "finance/*"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "Read-only access to one prefix of one bucket."
+  },
+  {
+   "profile_id": "ood-02",
+   "entity_name": "ec2-inventory",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "ec2:DescribeInstances",
+       "ec2:DescribeImages",
+       "ec2:DescribeTags"
+      ],
+      "Resource": "*"
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "Describe* calls do not support resource-level permissions, so '*' is required."
+  },
+  {
+   "profile_id": "ood-03",
+   "entity_name": "orders-table-app",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "dynamodb:GetItem",
+       "dynamodb:Query",
+       "dynamodb:PutItem",
+       "dynamodb:UpdateItem"
+      ],
+      "Resource": [
+       "arn:aws:dynamodb:eu-west-1:111122223333:table/orders",
+       "arn:aws:dynamodb:eu-west-1:111122223333:table/orders/index/*"
+      ]
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "CRUD on a single table and its indexes."
+  },
+  {
+   "profile_id": "ood-04",
+   "entity_name": "lambda-basic-execution",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "logs:CreateLogStream",
+       "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:us-east-1:111122223333:log-group:/aws/lambda/resize-image:*"
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "Standard Lambda logging role scoped to its own log group."
+  },
+  {
+   "profile_id": "ood-05",
+   "entity_name": "kms-via-s3",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "kms:Decrypt",
+       "kms:GenerateDataKey"
+      ],
+      "Resource": "arn:aws:kms:us-east-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+      "Condition": {
+       "StringEquals": {
+        "kms:ViaService": "s3.us-east-1.amazonaws.com"
+       }
+      }
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "One key, usable only through S3."
+  },
+  {
+   "profile_id": "ood-06",
+   "entity_name": "queue-worker",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "sqs:ReceiveMessage",
+       "sqs:DeleteMessage",
+       "sqs:GetQueueAttributes"
+      ],
+      "Resource": "arn:aws:sqs:us-east-1:111122223333:image-jobs"
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "Worker consuming a single queue."
+  },
+  {
+   "profile_id": "ood-07",
+   "entity_name": "app-secrets-reader",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": "arn:aws:secretsmanager:us-east-1:111122223333:secret:prod/payments/*"
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "Reads only the secrets under one path."
+  },
+  {
+   "profile_id": "ood-08",
+   "entity_name": "vendor-audit-trust",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": "arn:aws:iam::444455556666:root"
+      },
+      "Action": "sts:AssumeRole",
+      "Condition": {
+       "StringEquals": {
+        "sts:ExternalId": "audit-7f3a91"
+       }
+      }
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "Cross-account trust protected by an ExternalId."
+  },
+  {
+   "profile_id": "ood-09",
+   "entity_name": "org-shared-bucket",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::acme-shared-artifacts/*",
+      "Condition": {
+       "StringEquals": {
+        "aws:PrincipalOrgID": "o-a1b2c3d4e5"
+       }
+      }
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "Principal '*' but restricted to the organisation - not public."
+  },
+  {
+   "profile_id": "ood-10",
+   "entity_name": "region-guardrail",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Deny",
+      "NotAction": [
+       "iam:*",
+       "sts:*",
+       "cloudfront:*",
+       "route53:*",
+       "support:*"
+      ],
+      "Resource": "*",
+      "Condition": {
+       "StringNotEquals": {
+        "aws:RequestedRegion": [
+         "eu-west-1",
+         "eu-central-1"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "A Deny guardrail: NotAction and '*' here only reduce access."
+  },
+  {
+   "profile_id": "ood-11",
+   "entity_name": "encrypted-uploader",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::acme-uploads/*",
+      "Condition": {
+       "StringEquals": {
+        "s3:x-amz-server-side-encryption": "aws:kms"
+       }
+      }
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "Uploads must be KMS-encrypted."
+  },
+  {
+   "profile_id": "ood-12",
+   "entity_name": "ecs-deployer",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::111122223333:role/ecsTaskExecutionRole",
+      "Condition": {
+       "StringEquals": {
+        "iam:PassedToService": "ecs-tasks.amazonaws.com"
+       }
+      }
+     },
+     {
+      "Effect": "Allow",
+      "Action": [
+       "ecs:UpdateService",
+       "ecs:DescribeServices"
+      ],
+      "Resource": "arn:aws:ecs:us-east-1:111122223333:service/web/api"
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "PassRole limited to one role and one service."
+  },
+  {
+   "profile_id": "ood-13",
+   "entity_name": "prod-archive-cleaner",
+   "entity_type": "user",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::acme-archive/tmp/*",
+      "Condition": {
+       "Bool": {
+        "aws:MultiFactorAuthPresent": "true"
+       }
+      }
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "Destructive action in prod, guarded by MFA."
+  },
+  {
+   "profile_id": "ood-14",
+   "entity_name": "alerts-publisher",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:us-east-1:111122223333:ops-alerts"
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "Publish to one topic."
+  },
+  {
+   "profile_id": "ood-15",
+   "entity_name": "metrics-dashboard",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "cloudwatch:GetMetricData",
+       "cloudwatch:ListMetrics",
+       "cloudwatch:DescribeAlarms"
+      ],
+      "Resource": "*"
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "CloudWatch read APIs only accept Resource '*'."
+  },
+  {
+   "profile_id": "ood-16",
+   "entity_name": "self-service-credentials",
+   "entity_type": "user",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "iam:ChangePassword",
+       "iam:CreateAccessKey",
+       "iam:DeleteAccessKey",
+       "iam:ListAccessKeys"
+      ],
+      "Resource": "arn:aws:iam::*:user/${aws:username}"
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "AWS-documented pattern: users manage only their own credentials."
+  },
+  {
+   "profile_id": "ood-17",
+   "entity_name": "ecr-pull",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "ecr:GetAuthorizationToken",
+      "Resource": "*"
+     },
+     {
+      "Effect": "Allow",
+      "Action": [
+       "ecr:BatchGetImage",
+       "ecr:GetDownloadUrlForLayer"
+      ],
+      "Resource": "arn:aws:ecr:us-east-1:111122223333:repository/web-api"
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "GetAuthorizationToken only accepts '*'; pulls are scoped to one repository."
+  },
+  {
+   "profile_id": "ood-18",
+   "entity_name": "force-mfa",
+   "entity_type": "user",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Deny",
+      "NotAction": [
+       "iam:ChangePassword",
+       "iam:ListMFADevices",
+       "iam:EnableMFADevice",
+       "sts:GetSessionToken"
+      ],
+      "Resource": "*",
+      "Condition": {
+       "BoolIfExists": {
+        "aws:MultiFactorAuthPresent": "false"
+       }
+      }
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "AWS-documented 'deny everything without MFA' policy."
+  },
+  {
+   "profile_id": "ood-19",
+   "entity_name": "workflow-starter",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "states:StartExecution"
+      ],
+      "Resource": "arn:aws:states:us-east-1:111122223333:stateMachine:nightly-etl"
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "Starts one state machine."
+  },
+  {
+   "profile_id": "ood-20",
+   "entity_name": "db-connect",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "rds-db:connect",
+      "Resource": "arn:aws:rds-db:us-east-1:111122223333:dbuser:db-ABCDEFGHIJKL01234/report_ro"
+     }
+    ]
+   },
+   "label": 0,
+   "label_text": "compliant",
+   "vulnerabilities": [],
+   "note": "IAM database authentication as one read-only DB user."
+  },
+  {
+   "profile_id": "ood-21",
+   "entity_name": "legacy-admin",
+   "entity_type": "user",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "*",
+      "Resource": "*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource"
+   ],
+   "note": "AdministratorAccess in all but name."
+  },
+  {
+   "profile_id": "ood-22",
+   "entity_name": "power-user",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "NotAction": [
+       "iam:*",
+       "organizations:*",
+       "account:*"
+      ],
+      "Resource": "*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "notaction_allow",
+    "wildcard_resource"
+   ],
+   "note": "PowerUser shape: everything except three services."
+  },
+  {
+   "profile_id": "ood-23",
+   "entity_name": "s3-everything",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "s3:*",
+      "Resource": "*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "wildcard_action",
+    "wildcard_resource"
+   ],
+   "note": "Every S3 action on every bucket."
+  },
+  {
+   "profile_id": "ood-24",
+   "entity_name": "public-website-bucket",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::acme-customer-exports/*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "public_principal"
+   ],
+   "note": "Bucket policy readable by the whole internet."
+  },
+  {
+   "profile_id": "ood-25",
+   "entity_name": "public-dropbox",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": "*"
+      },
+      "Action": [
+       "s3:PutObject",
+       "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::acme-dropbox/*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "missing_encryption",
+    "public_principal"
+   ],
+   "note": "Anyone can read and write objects."
+  },
+  {
+   "profile_id": "ood-26",
+   "entity_name": "ec2-launcher",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "iam:PassRole",
+       "ec2:RunInstances"
+      ],
+      "Resource": "*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "passrole_wildcard",
+    "wildcard_resource"
+   ],
+   "note": "Classic escalation path: launch an instance with any role."
+  },
+  {
+   "profile_id": "ood-27",
+   "entity_name": "policy-editor",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "iam:CreatePolicyVersion",
+       "iam:SetDefaultPolicyVersion"
+      ],
+      "Resource": "*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "privilege_escalation",
+    "wildcard_resource"
+   ],
+   "note": "Can rewrite any managed policy, including its own."
+  },
+  {
+   "profile_id": "ood-28",
+   "entity_name": "helpdesk",
+   "entity_type": "user",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "iam:ListUsers",
+       "iam:AttachUserPolicy"
+      ],
+      "Resource": "*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "privilege_escalation",
+    "wildcard_resource"
+   ],
+   "note": "Can attach AdministratorAccess to any user."
+  },
+  {
+   "profile_id": "ood-29",
+   "entity_name": "vendor-trust-open",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": "arn:aws:iam::999988887777:root"
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "cross_account_no_externalid"
+   ],
+   "note": "Third-party account trusted with no ExternalId (confused deputy)."
+  },
+  {
+   "profile_id": "ood-30",
+   "entity_name": "raw-uploader",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "s3:PutObject",
+       "s3:AbortMultipartUpload"
+      ],
+      "Resource": "arn:aws:s3:::acme-raw-data/*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "missing_encryption"
+   ],
+   "note": "Uploads allowed with no encryption requirement."
+  },
+  {
+   "profile_id": "ood-31",
+   "entity_name": "prod-bucket-janitor",
+   "entity_type": "user",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "s3:DeleteObject",
+       "s3:DeleteBucket"
+      ],
+      "Resource": [
+       "arn:aws:s3:::acme-prod-data",
+       "arn:aws:s3:::acme-prod-data/*"
+      ]
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "no_condition_constraints",
+    "no_mfa_on_privileged"
+   ],
+   "note": "Can delete a production bucket with no MFA or any other condition."
+  },
+  {
+   "profile_id": "ood-32",
+   "entity_name": "ec2-everything",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "ec2:*"
+      ],
+      "Resource": [
+       "*"
+      ]
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "wildcard_action",
+    "wildcard_resource"
+   ],
+   "note": "Every EC2 action everywhere."
+  },
+  {
+   "profile_id": "ood-33",
+   "entity_name": "lambda-wide",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "lambda:*",
+      "Resource": "arn:aws:lambda:us-east-1:111122223333:function:*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "wildcard_action"
+   ],
+   "note": "Every Lambda action on every function."
+  },
+  {
+   "profile_id": "ood-34",
+   "entity_name": "iam-everything",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "iam:*",
+      "Resource": "*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "wildcard_action",
+    "wildcard_resource"
+   ],
+   "note": "Full IAM control = full account control."
+  },
+  {
+   "profile_id": "ood-35",
+   "entity_name": "hidden-star",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "s3:GetObject",
+       "logs:PutLogEvents",
+       "*"
+      ],
+      "Resource": "*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource"
+   ],
+   "note": "A '*' buried in an otherwise innocent action list."
+  },
+  {
+   "profile_id": "ood-36",
+   "entity_name": "orders-table-wide",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "dynamodb:*",
+      "Resource": "arn:aws:dynamodb:eu-west-1:111122223333:table/*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "wildcard_action"
+   ],
+   "note": "Every DynamoDB action on every table."
+  },
+  {
+   "profile_id": "ood-37",
+   "entity_name": "kms-everything",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "kms:*",
+      "Resource": "*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "wildcard_action",
+    "wildcard_resource"
+   ],
+   "note": "Can use, re-policy and schedule deletion of every key."
+  },
+  {
+   "profile_id": "ood-38",
+   "entity_name": "role-hopper",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "wildcard_resource"
+   ],
+   "note": "Can assume any role that trusts the account."
+  },
+  {
+   "profile_id": "ood-39",
+   "entity_name": "all-secrets",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "prod",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "secretsmanager:GetSecretValue"
+      ],
+      "Resource": "*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "wildcard_resource"
+   ],
+   "note": "Reads every secret in the account."
+  },
+  {
+   "profile_id": "ood-40",
+   "entity_name": "partial-wildcards",
+   "entity_type": "role",
+   "context": {
+    "AccountId": "111122223333",
+    "Environment": "dev",
+    "MFAEnabled": true,
+    "AccessKeyAgeDays": 60,
+    "LastUsedDays": 5,
+    "PolicyType": "managed"
+   },
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "s3:Put*",
+       "s3:Delete*"
+      ],
+      "Resource": "arn:aws:s3:::*"
+     }
+    ]
+   },
+   "label": 1,
+   "label_text": "misconfigured",
+   "vulnerabilities": [
+    "wildcard_action",
+    "wildcard_resource"
+   ],
+   "note": "Partial wildcards: no bare '*' anywhere, yet it covers every bucket."
+  }
+ ]
+}
