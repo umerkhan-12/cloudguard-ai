@@ -211,6 +211,10 @@ def run(model_name: str, epochs: int, lr: float, bs: int, accum: int, max_len: i
     base = {"model": model_name, "device": runner.device}
     if not skip_zero_shot:
         _score(f"{pre}iam_llm_zeroshot", f"{short} zero-shot (no training)", runner, test, ood, base)
+    import gc
+    gc.collect()
+    if runner.device == "cuda":                 # free generation buffers before training (T4 has 15 GB)
+        runner.torch.cuda.empty_cache()
     info = runner.add_lora()
     t0 = time.time()
     history = runner.fit(train, epochs, lr, bs, accum, max_len)

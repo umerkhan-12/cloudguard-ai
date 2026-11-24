@@ -40,6 +40,12 @@ Times are estimates, not measurements. To go faster, lower `TF_TRAIN_ROWS` in st
 or switch `LLM` in step 7 to the 0.5B model.
 """)
 
+md("""
+> **Note:** a failing `!python` line does **not** stop a Colab notebook. Each training step is
+> therefore followed by a `need(...)` check that stops there, at the real failure, if the step's
+> result file is missing. If it stops, read the red message and the output of the step above it.
+""")
+
 md("## 1. Check the GPU")
 code("""
 import torch
@@ -51,7 +57,11 @@ print(torch.cuda.get_device_name(0))
 md("## 2. Upload the project code\nPick `cloudguard_colab.zip` in the file dialog.")
 code("""
 import os, zipfile
+import shutil
 ROOT = "/content/cloudguard_ai"
+REUPLOAD = False   # set True after the code changed: drops the old code, asks for the new zip
+if REUPLOAD and os.path.exists(f"{ROOT}/cloudguard"):
+    shutil.rmtree(f"{ROOT}/cloudguard")      # results/ is kept
 if not os.path.exists(f"{ROOT}/cloudguard"):
     from google.colab import files
     uploaded = files.upload()
@@ -67,12 +77,22 @@ print("transformers", transformers.__version__, "| peft", peft.__version__,
       "| xgboost", xgboost.__version__, "| sklearn", sklearn.__version__)
 """)
 
+code("""
+import os
+def need(*files):
+    missing = [f for f in files if not os.path.exists(f)]
+    assert not missing, ("This step did not finish - missing " + ", ".join(missing) +
+                         ". Scroll up to the output of the step above and read its last error.")
+    print("ok:", ", ".join(files))
+""")
+
 md("""
 ## 3. Download the datasets
 - **AWS IAM Policy Configuration Profiles** - Mendeley Data, DOI 10.17632/3pddspdv4v.1 (CC BY 4.0)
 - **IaC Violation Detection** - github.com/ManassehV2/IaC_Violation_Detection (train / eval / gold)
 """)
 code("!python -m cloudguard.download --tf-train")
+code('need("data/raw/mendeley_iam/02_iam_dataset.csv", "data/raw/iac_violation/aws_train.csv")')
 
 md("""
 ## 4. Security rules and classical ML (CPU)
@@ -80,12 +100,14 @@ Expert rules, naive rules, XGBoost, TF-IDF + logistic regression, the hybrid,
 the label-leakage experiment and 5-fold cross-validation.
 """)
 code("!python -m cloudguard.train_classical --task all --max-train 40000")
+code('need("results/iam_xgboost.json", "results/tf_tfidf_lr.json")')
 
 md("""
 ## 5. Fine-tune CodeBERT on IAM policies (GPU)
 One multi-task head: output 0 = misconfigured or not, outputs 1-11 = which vulnerability.
 """)
 code("!python -m cloudguard.train_encoder --task iam --epochs 8 --batch-size 16")
+code('need("results/iam_codebert.json")')
 
 md("""
 ## 6. Fine-tune CodeBERT on Terraform (GPU)
@@ -96,6 +118,7 @@ code("""
 TF_TRAIN_ROWS = 20000
 !python -m cloudguard.train_encoder --task terraform --max-train {TF_TRAIN_ROWS} --epochs 3 --batch-size 16
 """)
+code('need("results/tf_codebert.json")')
 
 md("""
 ## 7. Generative model: LoRA fine-tuning (GPU)
@@ -105,8 +128,9 @@ LoRA fine-tuning, so the gain from fine-tuning is measured directly.
 """)
 code("""
 LLM = "Qwen/Qwen2.5-Coder-1.5B-Instruct"      # faster: "Qwen/Qwen2.5-Coder-0.5B-Instruct"
-!python -m cloudguard.train_lora --model {LLM} --epochs 3 --batch-size 4 --accum 2
+!python -m cloudguard.train_lora --model {LLM} --epochs 3 --batch-size 2 --accum 4
 """)
+code('need("results/iam_llm_zeroshot.json", "results/iam_llm_lora.json")')
 
 md("## 8. Results")
 code("""
@@ -147,12 +171,16 @@ fig.legend(handles, colors.keys(), loc="lower center", ncol=5, frameon=False)
 plt.tight_layout(rect=(0, 0.06, 1, 1)); plt.show()
 """)
 code("""
-zs, lora = (json.load(open(f"results/iam_llm_{k}.json")) for k in ("zeroshot", "lora"))
-print("Generative LLM, before -> after LoRA")
-for k in ("macro_f1", "precision", "recall"):
-    print(f"  {k:10s} {zs['binary']['test'][k]:.3f} -> {lora['binary']['test'][k]:.3f}")
-print("  valid JSON", f"{zs['meta']['valid_json_rate']:.0%} -> {lora['meta']['valid_json_rate']:.0%}")
-pd.DataFrame(lora["meta"]["examples"])[["truth", "generated"]].head(8)
+import os
+if not (os.path.exists("results/iam_llm_zeroshot.json") and os.path.exists("results/iam_llm_lora.json")):
+    print("LoRA results are missing: step 7 did not finish. Re-run step 7 and read its last error.")
+else:
+    zs, lora = (json.load(open(f"results/iam_llm_{k}.json")) for k in ("zeroshot", "lora"))
+    print("Generative LLM, before -> after LoRA")
+    for k in ("macro_f1", "precision", "recall"):
+        print(f"  {k:10s} {zs['binary']['test'][k]:.3f} -> {lora['binary']['test'][k]:.3f}")
+    print("  valid JSON", f"{zs['meta']['valid_json_rate']:.0%} -> {lora['meta']['valid_json_rate']:.0%}")
+    display(pd.DataFrame(lora["meta"]["examples"])[["truth", "generated"]].head(8))
 """)
 
 md("""
