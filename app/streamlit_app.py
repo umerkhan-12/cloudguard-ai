@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import altair as alt
+import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -39,12 +40,30 @@ SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 
 st.markdown("""
 <style>
-.block-container {padding-top: 2.2rem; max-width: 1250px;}
+.block-container {padding-top: 2.2rem; max-width: 1600px; padding-left: 2.5rem; padding-right: 2.5rem;}
 .cg-card {border: 1px solid #e1e0d9; border-radius: 10px; padding: 14px 16px; background: #fcfcfb;
           height: 100%;}
 .cg-card h4 {margin: 0 0 6px 0; font-size: 0.82rem; font-weight: 600; color: #52514e;
              letter-spacing: .02em; text-transform: uppercase;}
-.cg-verdict {font-size: 1.02rem; font-weight: 700; margin: 0; white-space: nowrap;}
+.cg-verdict {font-size: 0.98rem; font-weight: 700; margin: 0; line-height: 1.25;}
+.cg-grid {display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px;
+          margin: 4px 0 10px 0;}
+.cg-grid .cg-card {height: auto; min-height: 104px; display: flex; flex-direction: column;
+                   justify-content: space-between;}
+.cg-tag {display: inline-block; margin-top: 4px; font-size: 0.72rem; color: #52514e; background: #f0efec;
+         border-radius: 4px; padding: 0 6px;}
+.cg-table {border-collapse: collapse; width: 100%; font-size: 0.84rem; margin: 4px 0 12px 0;}
+.cg-table th {text-align: left; background: #f3f2ee; color: #52514e; font-weight: 600;}
+.cg-table th, .cg-table td {border: 1px solid #e1e0d9; padding: 6px 10px; vertical-align: top;
+                            word-break: break-word;}
+.cg-findings {display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px;
+              margin-bottom: 8px;}
+.cg-finding {border: 1px solid #e1e0d9; border-left-width: 4px; border-radius: 8px; padding: 8px 12px;
+             margin: 0; background: #fcfcfb;}
+.cg-finding p {margin: 3px 0 0 0; font-size: 0.85rem; color: #0b0b0b;}
+.cg-finding .cg-meta {font-size: 0.78rem; color: #52514e;}
+.cg-sev {display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: .04em; color: #fff;
+         border-radius: 4px; padding: 1px 7px; margin-right: 6px;}
 .cg-sub {font-size: 0.85rem; color: #52514e; margin: 4px 0 0 0;}
 .cg-chip {display: inline-block; border: 1px solid #c3c2b7; border-radius: 999px; padding: 1px 10px;
           margin: 2px 4px 2px 0; font-size: 0.8rem; color: #0b0b0b; background: #f9f9f7;}
@@ -128,6 +147,42 @@ def verdict_card(title: str, verdict: int | None, sub: str = "") -> str:
     return f'<div class="cg-card"><h4>{title}</h4>{body}<p class="cg-sub">{sub}</p></div>'
 
 
+def cards_grid(cards, positive: str = "Misconfigured", negative: str = "Compliant") -> str:
+    """One responsive grid of verdict cards: equal heights, no clipped text."""
+    html = []
+    for name, v, sub in cards:
+        card = verdict_card(name, v, "")
+        card = card.replace("Misconfigured", positive).replace("Compliant", negative)
+        if sub:
+            tag = "recorded run" if sub.startswith("recorded") else sub
+            card = card.replace('<p class="cg-sub"></p>', f'<p class="cg-sub">{tag}</p>')
+        html.append(card)
+    return '<div class="cg-grid">' + "".join(html) + "</div>"
+
+
+def show_text_table(df: pd.DataFrame) -> None:
+    """Table whose long text wraps (st.dataframe truncates it); no index column."""
+    st.markdown(df.reset_index(drop=True).to_html(index=False, escape=True, classes="cg-table",
+                                                  border=0, float_format=lambda v: f"{v:.3f}"),
+                unsafe_allow_html=True)
+
+
+SEV_COLOR = {"critical": "#d03b3b", "high": "#eb6834", "medium": "#c98500", "low": "#898781"}
+
+
+def finding_cards(items: list[dict]) -> None:
+    """Findings as stacked cards: readable in a narrow column.  Keys: severity, title, meta, detail, fix."""
+    html = []
+    for f in items:
+        color = SEV_COLOR.get(f.get("severity", "low"), "#898781")
+        sev = f'<span class="cg-sev" style="background:{color}">{f.get("severity", "").upper()}</span>'             if f.get("severity") else ""
+        html.append(f'<div class="cg-finding" style="border-left-color:{color}">'
+                    f'{sev}<b>{f["title"]}</b> <span class="cg-meta">{f.get("meta", "")}</span>'
+                    f'<p>{f.get("detail", "")}</p>'
+                    + (f'<p class="cg-meta">Fix: {f["fix"]}</p>' if f.get("fix") else "") + "</div>")
+    st.markdown('<div class="cg-findings">' + "".join(html) + "</div>", unsafe_allow_html=True)
+
+
 def chips(items) -> str:
     def esc(x) -> str:        # keep Markdown from eating '*' and '_' inside the chip
         return (str(x).replace("&", "&amp;").replace("<", "&lt;").replace("*", "&#42;")
@@ -176,8 +231,10 @@ def hbar(df: pd.DataFrame, value: str, label: str, title: str,
 
 
 def dotplot(df: pd.DataFrame, value: str, label: str, title: str, lo: str, hi: str,
-            domain=(0.5, 1.04), color_by: str | None = "Family") -> alt.Chart:
+            domain=None, color_by: str | None = "Family") -> alt.Chart:
     """Point estimate with its interval.  Dots (unlike bars) may use a cut axis."""
+    if domain is None:
+        domain = (max(0.0, float(np.floor((df[lo].min() - 0.04) * 10) / 10)), 1.12)   # room for labels
     base = _axes(df, value, label, title, domain)
     tips = [alt.Tooltip(f"{label}:N"), alt.Tooltip(f"{value}:Q", format=".3f"),
             alt.Tooltip(f"{lo}:Q", format=".3f", title="95% interval low"),
@@ -202,12 +259,17 @@ def metric_table(rows: list[dict], split: str = "test") -> pd.DataFrame:
         out.append({"System": r["system"], "Family": FAMILY[r["family"]],
                     "Macro-F1": b["macro_f1"], "CI low": b["macro_f1_ci95"][0],
                     "CI high": b["macro_f1_ci95"][1], "Precision": b["precision"],
-                    "Recall": b["recall"], "F1": b["f1"], "PR-AUC": b.get("pr_auc"),
+                    "Recall": b["recall"], "F1": b["f1"],
+                    "PR-AUC": None if r["family"] == "rules" else b.get("pr_auc"),   # yes/no output: no ranking
                     "False alarms": b["confusion"]["fp"], "Missed": b["confusion"]["fn"]})
     return pd.DataFrame(out)
 
 
 def show_table(df: pd.DataFrame, pct_cols=()) -> None:
+    df = df.copy()
+    for c in df.columns:                       # a column with gaps would show "None": print a dash
+        if df[c].dtype.kind == "f" and df[c].isna().any():
+            df[c] = df[c].map(lambda v: "-" if pd.isna(v) else f"{v:.3f}")
     fmt = {c: st.column_config.NumberColumn(format="%.3f") for c in df.columns
            if df[c].dtype.kind == "f"}
     st.dataframe(df, hide_index=True, width="stretch", column_config=fmt)
@@ -269,7 +331,7 @@ def page_overview() -> None:
     a.markdown("#### 1. Two kinds of input\n"
                "- **IAM policies** (JSON): who may do what in an AWS account.\n"
                "- **Terraform files**: infrastructure written as code.\n\n"
-               "Both are where real cloud breaches start: one `*` too many.")
+               "Both are where real cloud breaches start: one wildcard too many.")
     b.markdown("#### 2. Four kinds of detector\n"
                "- **Security rules**: hand-written checks, like a linter.\n"
                "- **Classical ML**: XGBoost and TF-IDF models.\n"
@@ -329,7 +391,7 @@ def page_iam() -> None:
             {"Version": "2012-10-17", "Statement": [
                 {"Effect": "Allow", "Action": "s3:*", "Resource": "*"}]}, indent=2)
         text = st.text_area("Policy JSON (statement names are removed before scanning)", default,
-                            height=330, key=f"pol-{rec['profile_id'] if rec else 'own'}")
+                            height=300, key=f"pol-{rec['profile_id'] if rec else 'own'}")
         ctx0 = D.record_context(rec) if rec else P.default_context()
         c1, c2, c3 = st.columns(3)
         env = c1.selectbox("Environment", ["prod", "staging", "dev", "sandbox"],
@@ -373,13 +435,8 @@ def page_iam() -> None:
                     if p and not (r["family"] == "neural" and "codebert" in scan):
                         stored[short(r["system"])] = p
         for name, p in stored.items():
-            cards.append((name, p["verdict"], "recorded during Colab training"))
-        cols = st.columns(min(4, len(cards)))
-        for i, (name, v, sub) in enumerate(cards):
-            cols[i % len(cols)].markdown(verdict_card(name, v, sub), unsafe_allow_html=True)
-            if i % len(cols) == len(cols) - 1 and i < len(cards) - 1:
-                st.write("")
-                cols = st.columns(min(4, len(cards)))
+            cards.append((name, p["verdict"], "recorded run"))
+        st.markdown(cards_grid(cards), unsafe_allow_html=True)
 
         ag = scan["agreement"]
         st.write("")
@@ -389,40 +446,42 @@ def page_iam() -> None:
             st.warning(f"Detectors disagree: {ag['flagged_by']} of {ag['systems']} flag this policy. "
                        "Disagreements are where a second opinion earns its keep.")
 
-        st.subheader("Rule findings")
-        finds = sorted(scan["rules"]["findings"], key=lambda f: SEVERITY_ORDER[f["severity"]])
-        if finds:
-            show_table(pd.DataFrame([{
-                "Severity": f["severity"].upper(), "Rule": f["rule_id"], "Finding": f["title"],
-                "Statement": "whole policy" if f["statement"] < 0 else f"#{f['statement'] + 1}",
-                "Detail": f["detail"], "Fix": f["fix"]} for f in finds]))
-        else:
-            st.write("No rule fired.")
 
-        if "xgboost" in scan:
-            st.subheader("What the XGBoost model looked at")
-            x = scan["xgboost"]
-            st.markdown("Predicted vulnerability tags: " + chips(x["tags"]), unsafe_allow_html=True)
-            why = pd.DataFrame(x["why"])
-            if len(why):
-                why["Direction"] = why["effect"].apply(
-                    lambda e: "raises risk" if e > 0 else "lowers risk")
-                why["Feature"] = why.apply(lambda r: f"{r['feature']} = {r['value']:g}", axis=1)
-                chart = alt.Chart(why).mark_bar(height=16, cornerRadiusEnd=4).encode(
-                    y=alt.Y("Feature:N", sort=None, title=None,
-                            axis=alt.Axis(labelLimit=340, labelColor=INK, ticks=False, domain=False)),
-                    x=alt.X("effect:Q", title="contribution to the risk score (log-odds)",
-                            axis=alt.Axis(gridColor=GRID, labelColor=MUTED, titleColor=MUTED)),
-                    color=alt.Color("Direction:N", title=None, scale=alt.Scale(
-                        domain=["raises risk", "lowers risk"],
-                        range=["#eb6834", "#2a78d6"]), legend=alt.Legend(orient="top")),
-                    tooltip=["Feature", alt.Tooltip("effect:Q", format="+.2f"), "Direction"],
-                ).properties(height=34 * len(why) + 60).configure_view(stroke=None)
-                st.altair_chart(chart, width="stretch")
-        if "tfidf" in scan and scan["tfidf"]["why"]:
-            with st.expander("Tokens the text model reacted to"):
-                show_table(pd.DataFrame(scan["tfidf"]["why"]).rename(
-                    columns={"token": "Token", "effect": "Weight towards misconfigured"}))
+    # full-width details below the two columns
+    st.subheader("Rule findings")
+    finds = sorted(scan["rules"]["findings"], key=lambda f: SEVERITY_ORDER[f["severity"]])
+    if finds:
+        finding_cards([{"severity": f["severity"], "title": f["title"],
+                        "meta": f"{f['rule_id']} &middot; " + ("whole policy" if f["statement"] < 0
+                                                              else f"statement #{f['statement'] + 1}"),
+                        "detail": f["detail"], "fix": f["fix"]} for f in finds])
+    else:
+        st.write("No rule fired.")
+
+    if "xgboost" in scan:
+        st.subheader("What the XGBoost model looked at")
+        x = scan["xgboost"]
+        st.markdown("Predicted vulnerability tags: " + chips(x["tags"]), unsafe_allow_html=True)
+        why = pd.DataFrame(x["why"])
+        if len(why):
+            why["Direction"] = why["effect"].apply(
+                lambda e: "raises risk" if e > 0 else "lowers risk")
+            why["Feature"] = why.apply(lambda r: f"{r['feature']} = {r['value']:g}", axis=1)
+            chart = alt.Chart(why).mark_bar(height=16, cornerRadiusEnd=4).encode(
+                y=alt.Y("Feature:N", sort=None, title=None,
+                        axis=alt.Axis(labelLimit=340, labelColor=INK, ticks=False, domain=False)),
+                x=alt.X("effect:Q", title="contribution to the risk score (log-odds)",
+                        axis=alt.Axis(gridColor=GRID, labelColor=MUTED, titleColor=MUTED)),
+                color=alt.Color("Direction:N", title=None, scale=alt.Scale(
+                    domain=["raises risk", "lowers risk"],
+                    range=["#eb6834", "#2a78d6"]), legend=alt.Legend(orient="top")),
+                tooltip=["Feature", alt.Tooltip("effect:Q", format="+.2f"), "Direction"],
+            ).properties(height=34 * len(why) + 60).configure_view(stroke=None)
+            st.altair_chart(chart, width="stretch")
+    if "tfidf" in scan and scan["tfidf"]["why"]:
+        with st.expander("Tokens the text model reacted to"):
+            show_table(pd.DataFrame(scan["tfidf"]["why"]).rename(
+                columns={"token": "Token", "effect": "Weight towards misconfigured"}))
 
 
 # ----------------------------------------------------------- real IAM scanner
@@ -475,42 +534,37 @@ def page_real_iam() -> None:
                 if r["family"] in ("neural", "generative"):
                     pr = (r.get("test_predictions") or {}).get(rec["profile_id"])
                     if pr:
-                        cards.append((short(r["system"]), pr["verdict"], "recorded during Colab training"))
-        cols = st.columns(min(3, len(cards)))
-        for i, (name, v, sub) in enumerate(cards):
-            cols[i % len(cols)].markdown(verdict_card(name, v, sub).replace("Misconfigured", "Flagged")
-                                         .replace("Compliant", "Clean"), unsafe_allow_html=True)
-            if i % len(cols) == len(cols) - 1 and i < len(cards) - 1:
-                st.write("")
-                cols = st.columns(min(3, len(cards)))
+                        cards.append((short(r["system"]), pr["verdict"], "recorded run"))
+        st.markdown(cards_grid(cards, "Flagged", "Clean"), unsafe_allow_html=True)
         ag = scan["agreement"]
         st.write("")
         if ag["unanimous"]:
             st.success(f"All {ag['systems']} live detectors agree.")
         else:
             st.warning(f"Detectors disagree: {ag['flagged_by']} of {ag['systems']} flag this policy.")
-        st.subheader("Rule findings")
-        if scan["rules"]["findings"]:
-            show_table(pd.DataFrame([{"Severity": f["severity"].upper(), "Finding": f["title"],
-                                      "Detail": f["detail"], "Fix": f["fix"]}
-                                     for f in scan["rules"]["findings"]]))
-        else:
-            st.write("No wildcard rule fired.")
-        if "xgboost" in scan and scan["xgboost"]["why"]:
-            st.subheader("What the XGBoost model looked at")
-            why = pd.DataFrame(scan["xgboost"]["why"])
-            why["Direction"] = why["effect"].apply(lambda e: "raises risk" if e > 0 else "lowers risk")
-            why["Feature"] = why.apply(lambda r: f"{r['feature']} = {r['value']:g}", axis=1)
-            st.altair_chart(alt.Chart(why).mark_bar(height=16, cornerRadiusEnd=4).encode(
-                y=alt.Y("Feature:N", sort=None, title=None,
-                        axis=alt.Axis(labelLimit=340, labelColor=INK, ticks=False, domain=False)),
-                x=alt.X("effect:Q", title="contribution (log-odds)",
-                        axis=alt.Axis(gridColor=GRID, labelColor=MUTED, titleColor=MUTED)),
-                color=alt.Color("Direction:N", title=None, scale=alt.Scale(
-                    domain=["raises risk", "lowers risk"], range=["#eb6834", "#2a78d6"]),
-                    legend=alt.Legend(orient="top")),
-                tooltip=["Feature", alt.Tooltip("effect:Q", format="+.2f"), "Direction"],
-            ).properties(height=34 * len(why) + 60).configure_view(stroke=None), width="stretch")
+
+    # full-width details below the two columns
+    st.subheader("Rule findings")
+    if scan["rules"]["findings"]:
+        finding_cards([{"severity": f["severity"], "title": f["title"], "meta": f["rule_id"],
+                        "detail": f["detail"], "fix": f["fix"]} for f in scan["rules"]["findings"]])
+    else:
+        st.write("No wildcard rule fired.")
+    if "xgboost" in scan and scan["xgboost"]["why"]:
+        st.subheader("What the XGBoost model looked at")
+        why = pd.DataFrame(scan["xgboost"]["why"])
+        why["Direction"] = why["effect"].apply(lambda e: "raises risk" if e > 0 else "lowers risk")
+        why["Feature"] = why.apply(lambda r: f"{r['feature']} = {r['value']:g}", axis=1)
+        st.altair_chart(alt.Chart(why).mark_bar(height=16, cornerRadiusEnd=4).encode(
+            y=alt.Y("Feature:N", sort=None, title=None,
+                    axis=alt.Axis(labelLimit=340, labelColor=INK, ticks=False, domain=False)),
+            x=alt.X("effect:Q", title="contribution (log-odds)",
+                    axis=alt.Axis(gridColor=GRID, labelColor=MUTED, titleColor=MUTED)),
+            color=alt.Color("Direction:N", title=None, scale=alt.Scale(
+                domain=["raises risk", "lowers risk"], range=["#eb6834", "#2a78d6"]),
+                legend=alt.Legend(orient="top")),
+            tooltip=["Feature", alt.Tooltip("effect:Q", format="+.2f"), "Direction"],
+        ).properties(height=34 * len(why) + 60).configure_view(stroke=None), width="stretch")
 
 
 # ------------------------------------------------------- Terraform scanner
@@ -537,7 +591,7 @@ def page_terraform() -> None:
             'resource "aws_security_group" "web" {\n  name = "web"\n  ingress {\n'
             '    from_port   = 22\n    to_port     = 22\n    protocol    = "tcp"\n'
             '    cidr_blocks = ["0.0.0.0/0"]\n  }\n}\n')
-        code = st.text_area("Terraform code", default, height=460,
+        code = st.text_area("Terraform code", default, height=340,
                             key=f"tf-{idx if row is not None else 'own'}")
         use_bert = st.toggle("Also run fine-tuned CodeBERT (slower on CPU)",
                              value=P.available()["tf_codebert"],
@@ -557,44 +611,41 @@ def page_terraform() -> None:
                               f"any-violation score {scan[key]['score']:.2f}"))
         if truth is not None:
             cards.insert(0, ("Scanner label (truth)", int(bool(truth)), f"{len(truth)} rule ID(s)"))
-        for col, (name, v, sub) in zip(st.columns(len(cards)), cards):
-            col.markdown(verdict_card(name, v, sub).replace("Misconfigured", "Violations")
-                         .replace("Compliant", "Clean"), unsafe_allow_html=True)
-        st.write("")
+        st.markdown(cards_grid(cards, "Violations", "Clean"), unsafe_allow_html=True)
         st.markdown("Resources found: " + chips(scan["resources"][:10]), unsafe_allow_html=True)
-
         st.subheader("Rule findings")
         if scan["rules"]["findings"]:
-            show_table(pd.DataFrame([{"Rule ID": f["rule_id"], "Check": f["title"],
-                                      "Resource": f["resource"], "Line": f["line"], "Fix": f["fix"]}
-                                     for f in scan["rules"]["findings"]]))
+            finding_cards([{"title": f["title"],
+                            "meta": f"{f['rule_id']} &middot; {f['resource']} &middot; line {f['line']}",
+                            "detail": "", "fix": f["fix"]} for f in scan["rules"]["findings"]])
         else:
             st.write("No rule fired.")
 
-        ids = set(scan["rules"]["rules"]) | (truth or set())
-        for key in ("tfidf", "codebert"):
-            if key in scan:
-                ids |= set(scan[key]["rules"])
-        if ids:
-            st.subheader("Rule by rule: who flagged what")
-            mark = lambda on: "yes" if on else "-"  # noqa: E731
-            rows = []
-            for rid in sorted(ids):
-                r = {"Rule ID": rid, "Check": C.rule_title(rid)}
-                if truth is not None:
-                    r["Scanner (truth)"] = mark(rid in truth)
-                r["Our rules"] = mark(rid in scan["rules"]["rules"]) \
-                    if rid in tf_rules.IMPLEMENTED else "not covered"
-                for key, name in (("tfidf", "TF-IDF + LR"), ("codebert", "CodeBERT")):
-                    if key in scan:
-                        r[name] = mark(rid in scan[key]["rules"])
-                rows.append(r)
-            show_table(pd.DataFrame(rows))
-        if "tfidf" in scan:
-            with st.expander("Model's most likely rule IDs (with scores)"):
-                show_table(pd.DataFrame(scan["codebert" if "codebert" in scan else "tfidf"]["ranked"])
-                           .rename(columns={"rule": "Rule ID", "title": "Check", "score": "Score",
-                                            "flagged": "Above threshold"}))
+    # full-width comparison below the two columns
+    ids = set(scan["rules"]["rules"]) | (truth or set())
+    for key in ("tfidf", "codebert"):
+        if key in scan:
+            ids |= set(scan[key]["rules"])
+    if ids:
+        st.subheader("Rule by rule: who flagged what")
+        mark = lambda on: "yes" if on else "-"  # noqa: E731
+        rows = []
+        for rid in sorted(ids):
+            r = {"Rule ID": rid, "Check": C.rule_title(rid)}
+            if truth is not None:
+                r["Scanner (truth)"] = mark(rid in truth)
+            r["Our rules"] = mark(rid in scan["rules"]["rules"]) \
+                if rid in tf_rules.IMPLEMENTED else "not covered"
+            for key, name in (("tfidf", "TF-IDF + LR"), ("codebert", "CodeBERT")):
+                if key in scan:
+                    r[name] = mark(rid in scan[key]["rules"])
+            rows.append(r)
+        show_table(pd.DataFrame(rows))
+    if "tfidf" in scan:
+        with st.expander("Model's most likely rule IDs (with scores)"):
+            show_table(pd.DataFrame(scan["codebert" if "codebert" in scan else "tfidf"]["ranked"])
+                       .rename(columns={"rule": "Rule ID", "title": "Check", "score": "Score",
+                                        "flagged": "Above threshold"}))
 
 
 # ------------------------------------------------------------------ results
@@ -604,7 +655,7 @@ def page_results() -> None:
     if not iam_rows:
         st.warning("No results yet. Run `python -m cloudguard.train_classical --task all`.")
         return
-    tabs = st.tabs(["IAM headline", "Per vulnerability", "Unseen policy styles", "Label leakage",
+    tabs = st.tabs(["IAM headline", "Per flaw", "Unseen styles", "Leakage",
                     "Terraform", "Fine-tuning", "Disagreements", "Real data"])
 
     # ---- headline -----------------------------------------------------------
@@ -615,7 +666,7 @@ def page_results() -> None:
         st.markdown(f"**Task:** is the policy misconfigured? Test split: {n_te.get('n', '?')} "
                     f"policies, {n_te.get('misconfigured', '?')} misconfigured. "
                     "Dots show macro-F1; the line is the 95% bootstrap interval for single runs, or "
-                    "mean +/- std for systems trained with several seeds (axis starts at 0.5).")
+                    "mean +/- std for systems trained with several seeds.")
         st.altair_chart(dotplot(df, "Macro-F1", "System", "macro-F1 on the test split",
                                 "CI low", "CI high"), width="stretch")
         st.caption("The intervals overlap for the top systems: with a test set this small, "
@@ -809,7 +860,7 @@ def page_results() -> None:
                                                  zs["meta"].get("examples", []))])
             if len(ex):
                 st.markdown("Example answers on test policies:")
-                show_table(ex)
+                show_text_table(ex)
         hist = []
         for r in neural:
             for h in r["meta"].get("history", []):
@@ -848,7 +899,7 @@ def page_results() -> None:
                 f"{te.get('flagged', '?')} flagged.")
             df = metric_table(real_rows).sort_values("Macro-F1", ascending=False)
             st.altair_chart(dotplot(df, "Macro-F1", "System", "macro-F1 on the real test split",
-                                    "CI low", "CI high", domain=(0.4, 1.04)), width="stretch")
+                                    "CI low", "CI high"), width="stretch")
             show_table(df.drop(columns=["CI low", "CI high"]))
             st.caption("The label is a scanner's verdict, not a human judgement, and the scanner has "
                        "exceptions (for example '*' on actions that cannot be scoped to a resource). "
