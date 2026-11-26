@@ -1,0 +1,66 @@
+{
+ "key": "iamreal_cross_validation",
+ "task": "iam_real",
+ "family": "cv",
+ "folds": 5,
+ "description": "5-fold cross-validation over all real policies, grouped by policy shape.",
+ "n": 1970,
+ "systems": {
+  "Naive rules": {
+   "macro_f1": {
+    "mean": 0.6913621846885399,
+    "std": 0.015327488993487575
+   },
+   "precision": {
+    "mean": 0.7065315436280668,
+    "std": 0.00916714149378585
+   },
+   "recall": {
+    "mean": 0.885340804955922,
+    "std": 0.020358755033182668
+   }
+  },
+  "Expert rules": {
+   "macro_f1": {
+    "mean": 0.7261368058202995,
+    "std": 0.010425360705259627
+   },
+   "precision": {
+    "mean": 0.7672141895916496,
+    "std": 0.013183699995062304
+   },
+   "recall": {
+    "mean": 0.7776989530293494,
+    "std": 0.023687065772407662
+   }
+  },
+  "XGBoost": {
+   "macro_f1": {
+    "mean": 0.7629257772641507,
+    "std": 0.016393793469402288
+   },
+   "precision": {
+    "mean": 0.7946070504208705,
+    "std": 0.020738653463637916
+   },
+   "recall": {
+    "mean": 0.81604461694886,
+    "std": 0.01879700836919599
+   }
+  },
+  "TF-IDF + LR": {
+   "macro_f1": {
+    "mean": 0.752651910249755,
+    "std": 0.023775364873311413
+   },
+   "precision": {
+    "mean": 0.804887656564051,
+    "std": 0.026555735591867864
+   },
+   "recall": {
+    "mean": 0.7687972434088828,
+    "std": 0.028942997282801763
+   }
+  }
+ }
+}

@@ -204,3 +204,65 @@ def feature_vector(policy: dict, context: dict) -> np.ndarray:
 
 def feature_matrix(records: list[dict]) -> np.ndarray:
     return np.stack([feature_vector(r["policy_document"], record_context(r)) for r in records])
+
+
+# ---------------------------------------------------------------------------
+# Extra features for REAL policies: where in the ARN the wildcard sits, how
+# read-only the actions are, and how much is unresolved Terraform (REF).
+# Kept separate so the saved synthetic models keep their original input size.
+# ---------------------------------------------------------------------------
+REAL_EXTRA_NAMES = [
+    "res_exact_star", "res_wild_region_or_account", "res_wild_final_segment_only", "res_wild_other",
+    "act_exact_star", "act_service_star", "act_partial_wildcard", "act_readonly_wildcard",
+    "star_res_with_readonly_actions", "star_res_with_write_actions", "ref_in_actions", "ref_in_resources",
+    "frac_statements_with_wildcard", "n_distinct_services", "all_actions_readonly",
+]
+_READONLY = ("get", "list", "describe", "batchget", "view", "lookup", "search", "select", "scan", "query")
+
+
+def extract_real_extra(policy: dict) -> list[float]:
+    f = dict.fromkeys(REAL_EXTRA_NAMES, 0.0)
+    stmts = [s for s in statements(policy) if s.get("Effect", "Allow") == "Allow"]
+    services, wild_stmts, all_ro = set(), 0, bool(stmts)
+    for s in stmts:
+        acts = [str(a) for a in as_list(s.get("Action"))]
+        ress = [str(r) for r in as_list(s.get("Resource"))]
+        verbs = [action_verb(a) for a in acts]
+        readonly = bool(acts) and all(v.startswith(_READONLY) for v in verbs)
+        all_ro = all_ro and readonly
+        services.update(action_service(a) for a in acts)
+        f["ref_in_actions"] += sum("REF" in a for a in acts)
+        f["ref_in_resources"] += sum("REF" in r for r in ress)
+        stmt_wild = False
+        for a in acts:
+            if a == "*":
+                f["act_exact_star"] += 1; stmt_wild = True
+            elif a.endswith(":*"):
+                f["act_service_star"] += 1; stmt_wild = True
+            elif "*" in a:
+                f["act_partial_wildcard"] += 1; stmt_wild = True
+                if action_verb(a).startswith(_READONLY):
+                    f["act_readonly_wildcard"] += 1
+        for r in ress:
+            if r == "*":
+                f["res_exact_star"] += 1; stmt_wild = True
+                f["star_res_with_readonly_actions" if readonly else "star_res_with_write_actions"] += 1
+            elif "*" in r:
+                parts = r.split(":")
+                if len(parts) >= 6 and parts[0] == "arn" and any("*" in x for x in parts[3:5]):
+                    f["res_wild_region_or_account"] += 1; stmt_wild = True
+                elif len(parts) >= 6 and parts[0] == "arn" and "*" not in ":".join(parts[:5]):
+                    f["res_wild_final_segment_only"] += 1
+                else:
+                    f["res_wild_other"] += 1
+        wild_stmts += stmt_wild
+    f["frac_statements_with_wildcard"] = wild_stmts / len(stmts) if stmts else 0.0
+    f["n_distinct_services"] = float(len(services - {"*"}))
+    f["all_actions_readonly"] = float(all_ro)
+    return [f[n] for n in REAL_EXTRA_NAMES]
+
+
+def feature_matrix_real(records: list[dict]) -> np.ndarray:
+    base = feature_matrix(records)
+    extra = np.asarray([extract_real_extra(r["policy_document"]) for r in records], dtype=np.float32)
+    return np.hstack([base, extra])

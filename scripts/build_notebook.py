@@ -1,4 +1,4 @@
-"""Generate notebooks/CloudGuard_Colab_Training.ipynb (run once; the notebook is committed)."""
+"""Generate notebooks/CloudGuard_Colab_Training.ipynb (v2).  Run once; the notebook is committed."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -18,31 +18,35 @@ def code(text: str) -> None:
 
 
 md("""
-# CloudGuard AI - GPU training notebook
+# CloudGuard AI - GPU training notebook (v2)
 
 Detect risky AWS IAM policies and Terraform configurations with ML, and compare the models
-against security rules.
+against security rules.  This run trains on **real GitHub data** as well as the synthetic set,
+with **3 seeds**, **windowed Terraform training** and a **rare-flaw boost**.
 
 **Before you start:** `Runtime > Change runtime type > T4 GPU`, then `Runtime > Run all`.
-The only manual step is uploading `cloudguard_colab.zip` when cell 2 asks for it
+The one manual step is uploading `cloudguard_colab.zip` when cell 3 asks for it
 (create it on your PC with `python scripts/make_colab_bundle.py`).
 
-| Step | What runs | Time on a T4 |
+| Step | What runs | Rough time on a T4 (estimates) |
 |---|---|---|
-| 3 | Download the public datasets | 1-2 min |
-| 4 | Rules + XGBoost + TF-IDF (CPU) | 5-10 min (estimate) |
-| 5 | Fine-tune CodeBERT on IAM policies | about 2 min (measured) |
-| 6 | Fine-tune CodeBERT on Terraform | about 27 min (measured) |
-| 7 | LoRA fine-tune a code LLM (generative) | about 7 min training + 2 min scoring per model (measured) |
-| 8-9 | Results table and download | 1 min |
+| 4 | Download data, build the real-IAM dataset | 3-5 min |
+| 5 | Rules + XGBoost + TF-IDF, synthetic and real (CPU) | 15 min |
+| 6 | CodeBERT on synthetic IAM, 3 seeds, plain and with rare-flaw boost | 15 min |
+| 7 | CodeBERT on **real** IAM, 3 seeds | 10 min |
+| 8 | CodeBERT on Terraform with 4 windows per file | 45-60 min |
+| 9 | Qwen2.5-Coder LoRA on synthetic IAM, 3 seeds, plain and boosted | 60 min |
+| 10 | Qwen2.5-Coder LoRA on **real** IAM, 3 seeds | 50 min |
+| 11-12 | Results table, plots, download | 2 min |
 
-To go faster, lower `TF_TRAIN_ROWS` in step 6 or switch `LLM` in step 7 to the 0.5B model.
-""")
+Total: about **3.5-4 hours** with 3 seeds (about 1.5 hours with `SEEDS = [0]`).
 
-md("""
-> **Note:** a failing `!python` line does **not** stop a Colab notebook. Each training step is
-> therefore followed by a `need(...)` check that stops there, at the real failure, if the step's
-> result file is missing. If it stops, read the red message and the output of the step above it.
+**If the session disconnects:** every finished step is skipped on the next run, and finished
+seeds inside a step are skipped too. Set `USE_DRIVE = True` below so results survive a
+disconnect (it asks you to allow Google Drive access once).
+
+A failing step now **stops the notebook** with a red message. If that happens, take a
+screenshot of the red error *and* of the lines above it, and send both.
 """)
 
 md("## 1. Check the GPU")
@@ -53,10 +57,20 @@ assert torch.cuda.is_available(), "No GPU: Runtime > Change runtime type > T4 GP
 print(torch.cuda.get_device_name(0))
 """)
 
-md("## 2. Upload the project code\nPick `cloudguard_colab.zip` in the file dialog.")
+md("## 2. Settings")
 code("""
-import os, zipfile
-import shutil
+SEEDS = [0, 1, 2]            # use [0] for a ~1.5 hour run
+RUN_BOOST = True             # steps 6 and 9: also train with the rare-flaw boost
+RUN_TERRAFORM = True         # step 8 (the longest step)
+USE_DRIVE = True             # keep results on Google Drive so a disconnect loses nothing
+LLM = "Qwen/Qwen2.5-Coder-1.5B-Instruct"     # faster: "Qwen/Qwen2.5-Coder-0.5B-Instruct"
+TF_TRAIN_ROWS = 20000
+seeds = " ".join(map(str, SEEDS))
+""")
+
+md("## 3. Upload the project code\nPick `cloudguard_colab.zip` in the file dialog.")
+code("""
+import os, shutil, zipfile
 ROOT = "/content/cloudguard_ai"
 REUPLOAD = False   # set True after the code changed: drops the old code, asks for the new zip
 if REUPLOAD and os.path.exists(f"{ROOT}/cloudguard"):
@@ -74,70 +88,96 @@ code("""
 import transformers, peft, xgboost, sklearn
 print("transformers", transformers.__version__, "| peft", peft.__version__,
       "| xgboost", xgboost.__version__, "| sklearn", sklearn.__version__)
-""")
-
-code("""
-import os
-def need(*files):
-    missing = [f for f in files if not os.path.exists(f)]
-    assert not missing, ("This step did not finish - missing " + ", ".join(missing) +
-                         ". Scroll up to the output of the step above and read its last error.")
-    print("ok:", ", ".join(files))
+from cloudguard.colab import step, link_drive
+if USE_DRIVE:
+    link_drive()
 """)
 
 md("""
-## 3. Download the datasets
-- **AWS IAM Policy Configuration Profiles** - Mendeley Data, DOI 10.17632/3pddspdv4v.1 (CC BY 4.0)
-- **IaC Violation Detection** - github.com/ManassehV2/IaC_Violation_Detection (train / eval / gold)
-""")
-code("!python -m cloudguard.download --tf-train")
-code('need("data/raw/mendeley_iam/02_iam_dataset.csv", "data/raw/iac_violation/aws_train.csv")')
-
-md("""
-## 4. Security rules and classical ML (CPU)
-Expert rules, naive rules, XGBoost, TF-IDF + logistic regression, the hybrid,
-the label-leakage experiment and 5-fold cross-validation.
-""")
-code("!python -m cloudguard.train_classical --task all --max-train 40000")
-code('need("results/iam_xgboost.json", "results/tf_tfidf_lr.json")')
-
-md("""
-## 5. Fine-tune CodeBERT on IAM policies (GPU)
-One multi-task head: output 0 = misconfigured or not, outputs 1-11 = which vulnerability.
-""")
-code("!python -m cloudguard.train_encoder --task iam --epochs 8 --batch-size 16")
-code('need("results/iam_codebert.json")')
-
-md("""
-## 6. Fine-tune CodeBERT on Terraform (GPU)
-Predicts which scanner rule IDs a Terraform file violates. `TF_TRAIN_ROWS` caps the
-training set so the run fits a free Colab session.
+## 4. Data
+- **AWS IAM Policy Configuration Profiles** (synthetic) - Mendeley Data, DOI 10.17632/3pddspdv4v.1
+- **IaC Violation Detection** (real Terraform from GitHub) - github.com/ManassehV2/IaC_Violation_Detection
+- **Real IAM policies** are harvested from those Terraform files and labelled by the scanner's
+  wildcard rule (tfsec AVD-AWS-0057). The split is grouped by policy shape, so near-identical
+  copies never straddle train and test.
 """)
 code("""
-TF_TRAIN_ROWS = 20000
-!python -m cloudguard.train_encoder --task terraform --max-train {TF_TRAIN_ROWS} --epochs 3 --batch-size 16
+step("download datasets", "python -m cloudguard.download --tf-train",
+     ["data/raw/mendeley_iam/02_iam_dataset.csv", "data/raw/iac_violation/aws_train.csv"])
+step("build the real IAM dataset", "python -m cloudguard.real_iam",
+     ["data/processed/real_iam.json", "results/iamreal_dataset_stats.json"])
+import json
+st = json.load(open("results/iamreal_dataset_stats.json"))
+print({k: st[k] for k in ("unique_policies", "positives", "splits", "splits_sha1")})
 """)
-code('need("results/tf_codebert.json")')
+
+md("## 5. Security rules and classical ML (CPU)")
+code("""
+step("classical ML, synthetic IAM + Terraform",
+     "python -m cloudguard.train_classical --task all --max-train 40000",
+     ["results/iam_xgboost.json", "results/tf_tfidf_lr.json"])
+step("classical ML, real IAM", "python -m cloudguard.train_real", ["results/iamreal_xgboost.json"])
+""")
 
 md("""
-## 7. Generative model: LoRA fine-tuning (GPU)
-A small instruction LLM reads the policy and **generates** the audit as JSON.
-The same test policies are scored with the untouched model (zero-shot) and after
-LoRA fine-tuning, so the gain from fine-tuning is measured directly.
-
-You may see lines like `memory allocation failed with OOM` while it trains. They are warnings
-from the GPU memory allocator, which retries; training continues. Only a red traceback means
-a real failure.
+## 6. CodeBERT on the synthetic IAM policies (3 seeds)
+One multi-task head: verdict plus which of 11 vulnerabilities. The *boost* variant repeats
+policies with a rare flaw so the model sees them more often.
 """)
 code("""
-LLM = "Qwen/Qwen2.5-Coder-1.5B-Instruct"      # faster: "Qwen/Qwen2.5-Coder-0.5B-Instruct"
-!python -m cloudguard.train_lora --model {LLM} --epochs 3 --batch-size 2 --accum 4
+step("CodeBERT IAM", f"python -m cloudguard.train_encoder --task iam --epochs 8 --seeds {seeds}",
+     ["results/iam_codebert.json"])
+if RUN_BOOST:
+    step("CodeBERT IAM + rare-flaw boost",
+         f"python -m cloudguard.train_encoder --task iam --epochs 8 --rare-boost 3 --tag codebert_boost --seeds {seeds}",
+         ["results/iam_codebert_boost.json"])
 """)
-code('need("results/iam_llm_zeroshot.json", "results/iam_llm_lora.json")')
 
-md("## 8. Results")
+md("## 7. CodeBERT on the REAL IAM policies (3 seeds)")
 code("""
-import json, glob
+step("CodeBERT real IAM", f"python -m cloudguard.train_encoder --task iam --dataset real --epochs 8 --seeds {seeds}",
+     ["results/iamreal_codebert.json"])
+""")
+
+md("""
+## 8. CodeBERT on Terraform with windows
+Files longer than 512 tokens (44% of the test set) are cut into overlapping windows; a file's
+score is the maximum over its windows. The earlier run truncated them.
+""")
+code("""
+if RUN_TERRAFORM:
+    step("CodeBERT Terraform (windows)",
+         f"python -m cloudguard.train_encoder --task terraform --windows 4 --max-train {TF_TRAIN_ROWS} --epochs 3 --tag codebert_win --seeds {SEEDS[0]}",
+         ["results/tf_codebert_win.json"])
+""")
+
+md("""
+## 9. Generative model: LoRA fine-tuning on the synthetic policies
+A small instruction LLM reads the policy and **generates** the audit as JSON. The untouched
+model (zero-shot) is scored once in the same pass, so the gain from fine-tuning is measured
+directly. You may see `memory allocation failed with OOM` lines: they are allocator warnings
+and training continues. Only a red traceback is a real failure.
+""")
+code("""
+step("LoRA synthetic IAM (+ zero-shot)",
+     f"python -m cloudguard.train_lora --model {LLM} --seeds {seeds}",
+     ["results/iam_llm_zeroshot.json", "results/iam_llm_lora.json"])
+if RUN_BOOST:
+    step("LoRA synthetic IAM + rare-flaw boost",
+         f"python -m cloudguard.train_lora --model {LLM} --rare-boost 3 --tag llm_lora_boost --skip-zero-shot --seeds {seeds}",
+         ["results/iam_llm_lora_boost.json"])
+""")
+
+md("## 10. LoRA on the REAL IAM policies")
+code("""
+step("LoRA real IAM (+ zero-shot)",
+     f"python -m cloudguard.train_lora --dataset real --model {LLM} --seeds {seeds}",
+     ["results/iamreal_llm_zeroshot.json", "results/iamreal_llm_lora.json"])
+""")
+
+md("## 11. Results")
+code("""
+import glob, json
 import pandas as pd
 
 rows = []
@@ -148,10 +188,9 @@ for path in sorted(glob.glob("results/*.json")):
     b = r["binary"]["test"]
     rows.append({
         "task": r["task"], "system": r["system"], "family": r["family"],
-        "macro_f1": b["macro_f1"], "precision": b["precision"], "recall": b["recall"],
-        "pr_auc": b.get("pr_auc"),
-        "tags_macro_f1": r["multilabel"]["test"]["macro_f1"],
-        "challenge_macro_f1": r["binary"].get("ood", {}).get("macro_f1"),
+        "macro_f1": b["macro_f1"], "std": b.get("macro_f1_std"), "seeds": r["meta"].get("n_seeds", 1),
+        "precision": b["precision"], "recall": b["recall"], "pr_auc": b.get("pr_auc"),
+        "tags_macro_f1": r.get("multilabel", {}).get("test", {}).get("macro_f1"),
     })
 table = pd.DataFrame(rows).sort_values(["task", "macro_f1"], ascending=[True, False])
 table.round(3)
@@ -161,52 +200,45 @@ import matplotlib.pyplot as plt
 
 colors = {"rules": "#2a78d6", "classical": "#eb6834", "neural": "#1baf7a",
           "generative": "#eda100", "hybrid": "#e87ba4"}
-fig, axes = plt.subplots(1, 2, figsize=(14, 4.5))
-for ax, task in zip(axes, ["iam", "terraform"]):
+tasks = [t for t in ("iam", "iam_real", "terraform") if (table.task == t).any()]
+fig, axes = plt.subplots(1, len(tasks), figsize=(6.5 * len(tasks), 5.5))
+axes = [axes] if len(tasks) == 1 else axes
+for ax, task in zip(axes, tasks):
     d = table[table.task == task].sort_values("macro_f1")
-    ax.barh(d.system, d.macro_f1, color=[colors[f] for f in d.family], height=0.6)
+    ax.barh(d.system, d.macro_f1, xerr=d["std"].fillna(0), color=[colors[f] for f in d.family], height=0.6)
     for y, v in enumerate(d.macro_f1):
-        ax.text(v + 0.01, y, f"{v:.3f}", va="center")
-    ax.set_xlim(0, 1.12); ax.set_xlabel("macro-F1 on the test set"); ax.set_title(task)
+        ax.text(v + 0.012, y, f"{v:.3f}", va="center")
+    ax.set_xlim(0, 1.12); ax.set_xlabel("macro-F1 (mean over seeds, bar = std)"); ax.set_title(task)
     ax.spines[["top", "right"]].set_visible(False)
 handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in colors.values()]
 fig.legend(handles, colors.keys(), loc="lower center", ncol=5, frameon=False)
-plt.tight_layout(rect=(0, 0.06, 1, 1)); plt.show()
+plt.tight_layout(rect=(0, 0.05, 1, 1)); plt.show()
 """)
 code("""
 import os
-if not (os.path.exists("results/iam_llm_zeroshot.json") and os.path.exists("results/iam_llm_lora.json")):
-    print("LoRA results are missing: step 7 did not finish. Re-run step 7 and read its last error.")
-else:
-    zs, lora = (json.load(open(f"results/iam_llm_{k}.json")) for k in ("zeroshot", "lora"))
-    print("Generative LLM, before -> after LoRA")
+for key in ("iam", "iamreal"):
+    zp, lp = f"results/{key}_llm_zeroshot.json", f"results/{key}_llm_lora.json"
+    if not (os.path.exists(zp) and os.path.exists(lp)):
+        print(key, ": LoRA results missing")
+        continue
+    zs, lora = json.load(open(zp)), json.load(open(lp))
+    print(f"[{key}] generative LLM, before -> after LoRA ({lora['meta'].get('n_seeds', 1)} seed(s))")
     for k in ("macro_f1", "precision", "recall"):
         print(f"  {k:10s} {zs['binary']['test'][k]:.3f} -> {lora['binary']['test'][k]:.3f}")
-    print("  valid JSON", f"{zs['meta']['valid_json_rate']:.0%} -> {lora['meta']['valid_json_rate']:.0%}")
-    display(pd.DataFrame(lora["meta"]["examples"])[["truth", "generated"]].head(8))
 """)
 
 md("""
-## 9. Download
-- `cloudguard_results.zip` - all metrics plus the small models. **This is the one the GUI needs.**
-- `cloudguard_codebert_iam.zip` (about 450 MB, optional) - lets the GUI run CodeBERT live on IAM policies.
-- The Terraform CodeBERT model and the LoRA adapter stay in `artifacts/` here; download
-  them from the file browser on the left if you want them.
+## 12. Download
+- `cloudguard_results.zip` - all metrics and the small models. **This is the one the GUI needs.**
 
 On your PC: `python scripts/import_colab_results.py path/to/cloudguard_results.zip`
 """)
 code("""
-import shutil, os
-!zip -qr cloudguard_results.zip results artifacts/iam/xgboost artifacts/iam/tfidf_lr artifacts/terraform/tfidf_lr artifacts/terraform/labels.json data/processed
-!zip -qr cloudguard_codebert_iam.zip artifacts/iam/codebert
-for f in ("cloudguard_results.zip", "cloudguard_codebert_iam.zip"):
-    print(f, f"{os.path.getsize(f) / 1e6:.1f} MB")
+import os
+!zip -qr cloudguard_results.zip results artifacts/iam/xgboost artifacts/iam/tfidf_lr artifacts/iam_real artifacts/terraform/tfidf_lr artifacts/terraform/labels.json data/processed/iam_splits.json data/processed/real_iam_splits.json
+print("cloudguard_results.zip", f"{os.path.getsize('cloudguard_results.zip') / 1e6:.1f} MB")
 from google.colab import files
 files.download("cloudguard_results.zip")
-""")
-code("""
-# optional: run this cell to also download the IAM CodeBERT model for live use in the GUI
-# files.download("cloudguard_codebert_iam.zip")
 """)
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={

@@ -17,6 +17,21 @@ from .iam_data import policy_to_text, statements
 from .textmodel import LinearTextModel
 
 FEATURE_LABELS = {
+    "res_exact_star": "Resource exactly '*'",
+    "res_wild_region_or_account": "wildcard in the ARN's region/account",
+    "res_wild_final_segment_only": "wildcard only in the ARN's last segment",
+    "res_wild_other": "other wildcard in a resource",
+    "act_exact_star": "Action exactly '*'",
+    "act_service_star": "service:* action",
+    "act_partial_wildcard": "partial wildcard action (e.g. s3:Get*)",
+    "act_readonly_wildcard": "read-only wildcard action (e.g. Describe*)",
+    "star_res_with_readonly_actions": "'*' resource with read-only actions",
+    "star_res_with_write_actions": "'*' resource with write actions",
+    "ref_in_actions": "unresolved Terraform reference in actions",
+    "ref_in_resources": "unresolved Terraform reference in resources",
+    "frac_statements_with_wildcard": "share of statements with a wildcard",
+    "n_distinct_services": "number of AWS services used",
+    "all_actions_readonly": "every action is read-only",
     "allow_action_star": "Allow with Action '*'",
     "allow_service_wildcards": "service:* wildcards in Allow",
     "allow_resource_star": "Allow statements on Resource '*'",
@@ -185,6 +200,56 @@ def scan_terraform(code: str, use_codebert: bool = True, top_k: int = 8) -> dict
             out["codebert"] = pack(enc["meta"]["labels"], _encode_predict(enc, code),
                                    enc["meta"]["thresholds"])
     votes = [out[k]["verdict"] for k in ("rules", "tfidf", "codebert") if k in out]
+    out["agreement"] = {"flagged_by": int(sum(votes)), "systems": len(votes),
+                        "unanimous": len(set(votes)) == 1}
+    return out
+
+
+# ------------------------------------------------------------- real policies
+REAL_WILDCARD_TAGS = ("full_admin", "wildcard_action", "wildcard_resource")
+
+
+@lru_cache(maxsize=1)
+def _real_xgb():
+    folder = C.ARTIFACTS / "iam_real" / "xgboost"
+    if not (folder / "binary.json").exists():
+        return None
+    try:
+        from xgboost import XGBClassifier
+    except ImportError:
+        return None
+    meta = json.loads((folder / "meta.json").read_text())
+    model = XGBClassifier()
+    model.load_model(folder / "binary.json")
+    return {"model": model, "threshold": meta["threshold"], "features": meta["features"]}
+
+
+def scan_real(policy: dict) -> dict:
+    """Scan one real IAM policy with the wildcard-focused detectors trained on real data."""
+    ctx = default_context()
+    res = iam_rules.predict(policy, ctx)
+    wild = [f for f in res["findings"] if f["tag"] in REAL_WILDCARD_TAGS]
+    out: dict = {"rules": {"verdict": int(bool(wild)), "findings": wild},
+                 "naive": iam_rules.naive_predict(policy, ctx)}
+    xgb = _real_xgb()
+    if xgb:
+        import xgboost as xgblib
+        x = np.concatenate([F.feature_vector(policy, ctx),
+                            np.asarray(F.extract_real_extra(policy), dtype=np.float32)]).reshape(1, -1)
+        p = float(xgb["model"].predict_proba(x)[0, 1])
+        contrib = xgb["model"].get_booster().predict(xgblib.DMatrix(x), pred_contribs=True)[0][:-1]
+        top = sorted(zip(xgb["features"], contrib, x[0]), key=lambda t: -abs(t[1]))[:6]
+        out["xgboost"] = {
+            "verdict": int(p >= xgb["threshold"]), "score": p,
+            "why": [{"feature": FEATURE_LABELS.get(n, n.replace("_", " ")), "value": float(v),
+                     "effect": float(c)} for n, c, v in top if abs(c) > 1e-4]}
+    lr = _text_model("iam_real")
+    if lr:
+        text = policy_to_text(policy, None)
+        p = lr.predict_proba([text])[0]
+        out["tfidf"] = {"verdict": int(p[0] >= lr.thresholds[0]), "score": float(p[0]),
+                        "why": [{"token": t, "effect": e} for t, e in lr.explain(text, lr.labels[0])]}
+    votes = [out[k]["verdict"] for k in ("rules", "xgboost", "tfidf") if k in out]
     out["agreement"] = {"flagged_by": int(sum(votes)), "systems": len(votes),
                         "unanimous": len(set(votes)) == 1}
     return out

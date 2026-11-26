@@ -59,7 +59,7 @@ def _results_stamp() -> float:
 
 
 @st.cache_data(show_spinner=False)
-def results(_stamp: float) -> dict:
+def results(stamp: float) -> dict:   # `stamp` (no leading underscore) is part of the cache key
     return load_results(C.RESULTS)
 
 
@@ -84,6 +84,15 @@ def tf_samples() -> pd.DataFrame:
     return pd.concat([bad, ok]).reset_index(drop=True)
 
 
+@st.cache_data(show_spinner=False)
+def real_samples() -> list:
+    """Real IAM test policies (built locally by `python -m cloudguard.real_iam`)."""
+    from cloudguard import real_iam
+    if not (real_iam.REAL_PROCESSED.exists() and real_iam.REAL_SPLITS.exists()):
+        return []
+    return real_iam.load_real_splits()["test"]
+
+
 RES = results(_results_stamp())
 
 
@@ -95,6 +104,10 @@ def systems(task: str) -> list[dict]:
 
 def short(system: str) -> str:
     """Compact system name for chart axes."""
+    if "rare-flaw boost" in system.lower():      # (XGBoost also contains "boost")
+        return "LLM + LoRA + boost" if "LoRA" in system else "CodeBERT + boost"
+    if "windows" in system.lower():
+        return "CodeBERT (windows)"
     for key, name in (("Expert rules", "Expert rules"), ("Naive rules", "Naive rules"),
                       ("XGBoost (", "XGBoost"), ("TF-IDF", "TF-IDF + LR"), ("Hybrid", "Hybrid"),
                       ("zero-shot", "LLM zero-shot"), ("LoRA", "LLM + LoRA"),
@@ -230,6 +243,26 @@ def page_overview() -> None:
                     best_tf["system"], delta_color="off", delta_arrow="off")
     if not len(iam):
         st.warning("No results yet. Run `python -m cloudguard.train_classical --task all` first.")
+    real = metric_table(systems("iam_real"))
+    if len(real):
+        stats_r = RES.get("iamreal_dataset_stats", {})
+        st.markdown("**On real GitHub policies** (labelled by the tfsec wildcard rule)")
+        rc = st.columns(4)
+        top_r = real.sort_values("Macro-F1", ascending=False).iloc[0]
+        rc[0].metric("Best real-data score (macro-F1)", f"{top_r['Macro-F1']:.3f}", short(top_r["System"]),
+                     delta_color="off", delta_arrow="off")
+        exp = real[real["System"].str.startswith("Expert")]
+        if len(exp):
+            rc[1].metric("Expert rules", f"{exp.iloc[0]['Macro-F1']:.3f}", "wildcard checks",
+                         delta_color="off", delta_arrow="off")
+        syn = real[real["System"].str.contains("SYNTHETIC")]
+        if len(syn):
+            rc[2].metric("Trained on synthetic data", f"{syn['Macro-F1'].max():.3f}", "tested on real policies",
+                         delta_color="off", delta_arrow="off")
+        rc[3].metric("Real policies", f"{stats_r.get('unique_policies', '?'):,}"
+                     if isinstance(stats_r.get("unique_policies"), int) else "?",
+                     f"from {sum(stats_r.get('terraform_files', {}).values()):,} Terraform files",
+                     delta_color="off", delta_arrow="off")
 
     st.subheader("What the project does")
     a, b, c3 = st.columns(3)
@@ -261,6 +294,10 @@ def page_overview() -> None:
         ("IAM", "TF-IDF + logistic regression", "Ready" if avail["iam_tfidf"] else "Missing", "train_classical"),
         ("IAM", "Fine-tuned CodeBERT", status(avail["iam_codebert"], "iam_codebert"), "Colab GPU notebook"),
         ("IAM", "LoRA-tuned LLM", status(avail["iam_llm_lora"], "iam_llm_lora"), "Colab GPU notebook"),
+        ("Real IAM", "XGBoost + TF-IDF trained on real policies",
+         "Ready" if (C.ARTIFACTS / "iam_real" / "xgboost" / "binary.json").exists() else "Missing",
+         "train_real (minutes, CPU)"),
+        ("Real IAM", "CodeBERT / LoRA LLM", status(False, "iamreal_codebert"), "Colab GPU notebook"),
         ("Terraform", "Lightweight rules", "Ready", "no training needed"),
         ("Terraform", "TF-IDF + logistic regression", "Ready" if avail["tf_tfidf"] else "Missing", "train_classical"),
         ("Terraform", "Fine-tuned CodeBERT", status(avail["tf_codebert"], "tf_codebert"), "Colab GPU notebook"),
@@ -388,6 +425,94 @@ def page_iam() -> None:
                     columns={"token": "Token", "effect": "Weight towards misconfigured"}))
 
 
+# ----------------------------------------------------------- real IAM scanner
+def page_real_iam() -> None:
+    st.title("Real IAM scanner")
+    st.caption("Policies written by real engineers on GitHub (extracted from Terraform files). "
+               "The 'truth' is the tfsec wildcard rule; the detectors here are the ones trained on "
+               "real policies.")
+    samples = real_samples()
+    if not samples:
+        st.info("The real-policy dataset is not on this machine. Build it with "
+                "`python -m cloudguard.real_iam` (needs the Terraform CSVs from "
+                "`python -m cloudguard.download --tf-train`).")
+        return
+    left, right = st.columns([5, 6], gap="large")
+    with left:
+        flagged_first = st.toggle("Show flagged policies first", value=True)
+        pool = sorted(samples, key=lambda r: -r["label"] if flagged_first else 0)
+        rec = st.selectbox("Real policy (test split)", pool,
+                           format_func=lambda r: f"{r['entity_name']}  ({'flagged' if r['label'] else 'clean'})")
+        text = st.text_area("Policy JSON (unresolved Terraform references appear as REF)",
+                            json.dumps(D.clean_policy(rec["policy_document"]), indent=2), height=380,
+                            key=f"real-{rec['profile_id']}")
+    try:
+        policy = D.parse_policy_input(text)
+    except (ValueError, json.JSONDecodeError) as e:
+        right.error(f"Cannot read this policy: {e}")
+        return
+    scan = P.scan_real(policy)
+    edited = D.policy_hash(policy) != D.policy_hash(rec["policy_document"])
+    with right:
+        if not edited:
+            if rec["label"]:
+                st.markdown('<div class="cg-banner" style="background:#fbeaea;color:#d03b3b">'
+                            '&#9888; Scanner label: the wildcard rule fired</div>', unsafe_allow_html=True)
+            else:
+                st.markdown('<div class="cg-banner" style="background:#e8f6e8;color:#006300">'
+                            '&#10003; Scanner label: no wildcard finding</div>', unsafe_allow_html=True)
+            st.caption(f"Written in Terraform as `{rec['source']}`; {rec['copies']} identical cop"
+                       f"{'y' if rec['copies'] == 1 else 'ies'} found in the dataset.")
+        else:
+            st.info("You edited the policy, so its original label no longer applies.")
+        cards = [("Expert rules", scan["rules"]["verdict"], f"{len(scan['rules']['findings'])} finding(s)"),
+                 ("Naive rules", scan["naive"]["verdict"], "any '*' or NotAction")]
+        for key, name in (("xgboost", "XGBoost (real)"), ("tfidf", "TF-IDF + LR (real)")):
+            if key in scan:
+                cards.append((name, scan[key]["verdict"], f"score {scan[key]['score']:.2f}"))
+        if not edited:
+            for r in systems("iam_real"):
+                if r["family"] in ("neural", "generative"):
+                    pr = (r.get("test_predictions") or {}).get(rec["profile_id"])
+                    if pr:
+                        cards.append((short(r["system"]), pr["verdict"], "recorded during Colab training"))
+        cols = st.columns(min(3, len(cards)))
+        for i, (name, v, sub) in enumerate(cards):
+            cols[i % len(cols)].markdown(verdict_card(name, v, sub).replace("Misconfigured", "Flagged")
+                                         .replace("Compliant", "Clean"), unsafe_allow_html=True)
+            if i % len(cols) == len(cols) - 1 and i < len(cards) - 1:
+                st.write("")
+                cols = st.columns(min(3, len(cards)))
+        ag = scan["agreement"]
+        st.write("")
+        if ag["unanimous"]:
+            st.success(f"All {ag['systems']} live detectors agree.")
+        else:
+            st.warning(f"Detectors disagree: {ag['flagged_by']} of {ag['systems']} flag this policy.")
+        st.subheader("Rule findings")
+        if scan["rules"]["findings"]:
+            show_table(pd.DataFrame([{"Severity": f["severity"].upper(), "Finding": f["title"],
+                                      "Detail": f["detail"], "Fix": f["fix"]}
+                                     for f in scan["rules"]["findings"]]))
+        else:
+            st.write("No wildcard rule fired.")
+        if "xgboost" in scan and scan["xgboost"]["why"]:
+            st.subheader("What the XGBoost model looked at")
+            why = pd.DataFrame(scan["xgboost"]["why"])
+            why["Direction"] = why["effect"].apply(lambda e: "raises risk" if e > 0 else "lowers risk")
+            why["Feature"] = why.apply(lambda r: f"{r['feature']} = {r['value']:g}", axis=1)
+            st.altair_chart(alt.Chart(why).mark_bar(height=16, cornerRadiusEnd=4).encode(
+                y=alt.Y("Feature:N", sort=None, title=None,
+                        axis=alt.Axis(labelLimit=340, labelColor=INK, ticks=False, domain=False)),
+                x=alt.X("effect:Q", title="contribution (log-odds)",
+                        axis=alt.Axis(gridColor=GRID, labelColor=MUTED, titleColor=MUTED)),
+                color=alt.Color("Direction:N", title=None, scale=alt.Scale(
+                    domain=["raises risk", "lowers risk"], range=["#eb6834", "#2a78d6"]),
+                    legend=alt.Legend(orient="top")),
+                tooltip=["Feature", alt.Tooltip("effect:Q", format="+.2f"), "Direction"],
+            ).properties(height=34 * len(why) + 60).configure_view(stroke=None), width="stretch")
+
+
 # ------------------------------------------------------- Terraform scanner
 def page_terraform() -> None:
     st.title("Terraform scanner")
@@ -480,7 +605,7 @@ def page_results() -> None:
         st.warning("No results yet. Run `python -m cloudguard.train_classical --task all`.")
         return
     tabs = st.tabs(["IAM headline", "Per vulnerability", "Unseen policy styles", "Label leakage",
-                    "Terraform", "Fine-tuning", "Disagreements"])
+                    "Terraform", "Fine-tuning", "Disagreements", "Real data"])
 
     # ---- headline -----------------------------------------------------------
     with tabs[0]:
@@ -489,7 +614,8 @@ def page_results() -> None:
         n_te = stats.get("splits", {}).get("test", {})
         st.markdown(f"**Task:** is the policy misconfigured? Test split: {n_te.get('n', '?')} "
                     f"policies, {n_te.get('misconfigured', '?')} misconfigured. "
-                    "Dots show macro-F1, the line its 95% bootstrap interval (axis starts at 0.5).")
+                    "Dots show macro-F1; the line is the 95% bootstrap interval for single runs, or "
+                    "mean +/- std for systems trained with several seeds (axis starts at 0.5).")
         st.altair_chart(dotplot(df, "Macro-F1", "System", "macro-F1 on the test split",
                                 "CI low", "CI high"), width="stretch")
         st.caption("The intervals overlap for the top systems: with a test set this small, "
@@ -658,15 +784,18 @@ def page_results() -> None:
             st.info("Nothing here yet. Run the Colab notebook "
                     "(`notebooks/CloudGuard_Colab_Training.ipynb`) on a GPU, then copy the "
                     "downloaded `results/` and `artifacts/` folders into this project.")
-        zs, lora = RES.get("iam_llm_zeroshot"), RES.get("iam_llm_lora")
-        if zs and lora:
-            st.subheader("Generative LLM: before and after LoRA fine-tuning")
+        for prefix, title in (("iam", "synthetic IAM"), ("iamreal", "real IAM")):
+            zs, lora = RES.get(f"{prefix}_llm_zeroshot"), RES.get(f"{prefix}_llm_lora")
+            if not (zs and lora):
+                continue
+            st.subheader(f"Generative LLM on {title}: before and after LoRA fine-tuning")
             m = lora["meta"]
+            seeds_note = (f" Mean over {m['n_seeds']} seeds." if m.get("n_seeds", 1) > 1 else "")
             st.markdown(f"Base model `{m.get('model')}`. LoRA trains "
                         f"{m.get('trainable_params', 0) / 1e6:.1f}M of "
                         f"{m.get('total_params', 0) / 1e6:.0f}M parameters "
                         f"({100 * m.get('trainable_params', 0) / max(1, m.get('total_params', 1)):.2f}%) "
-                        f"in {m.get('train_seconds', 0) / 60:.1f} minutes.")
+                        f"in {m.get('train_seconds', 0) / 60:.1f} minutes per run.{seeds_note}")
             c = st.columns(4)
             for col, name, key in ((c[0], "Macro-F1", "macro_f1"), (c[1], "Precision", "precision"),
                                    (c[2], "Recall", "recall")):
@@ -674,10 +803,10 @@ def page_results() -> None:
                 col.metric(name, f"{after:.3f}", f"{after - before:+.3f} vs zero-shot")
             c[3].metric("Valid JSON answers", f"{lora['meta'].get('valid_json_rate', 0):.0%}",
                         f"{lora['meta'].get('valid_json_rate', 0) - zs['meta'].get('valid_json_rate', 0):+.0%} vs zero-shot")
-            ex = pd.DataFrame([{"Expected": a["truth"], "Zero-shot answer": b["generated"],
-                                "After LoRA": a["generated"]}
-                               for a, b in zip(lora["meta"].get("examples", []),
-                                               zs["meta"].get("examples", []))])
+            ex = pd.DataFrame([{"Expected": a_["truth"], "Zero-shot answer": b_["generated"],
+                                "After LoRA": a_["generated"]}
+                               for a_, b_ in zip(lora["meta"].get("examples", []),
+                                                 zs["meta"].get("examples", []))])
             if len(ex):
                 st.markdown("Example answers on test policies:")
                 show_table(ex)
@@ -698,6 +827,72 @@ def page_results() -> None:
                                                              titleColor=MUTED)),
                     tooltip=["Epoch", alt.Tooltip("Training loss:Q", format=".4f")],
                 ).properties(height=220).configure_view(stroke=None), width="stretch")
+
+
+    # ---- real data ----------------------------------------------------------
+    with tabs[7]:
+        real_rows = systems("iam_real")
+        if not real_rows:
+            st.info("No real-data results yet. Run `python -m cloudguard.real_iam` and then "
+                    "`python -m cloudguard.train_real`.")
+        else:
+            stats = RES.get("iamreal_dataset_stats", {})
+            sp = stats.get("splits", {})
+            te = sp.get("test", {})
+            st.markdown(
+                f"**Real IAM policies harvested from {sum(stats.get('terraform_files', {}).values()):,} "
+                f"real Terraform files on GitHub.** {stats.get('unique_policies', '?')} unique policies "
+                f"({stats.get('positives', '?')} flagged). Label: does the **tfsec/Trivy wildcard rule** "
+                f"(AVD-AWS-0057) fire? The split is grouped by policy shape so near-identical copies never "
+                f"straddle train and test. Test split: {te.get('n', '?')} policies, "
+                f"{te.get('flagged', '?')} flagged.")
+            df = metric_table(real_rows).sort_values("Macro-F1", ascending=False)
+            st.altair_chart(dotplot(df, "Macro-F1", "System", "macro-F1 on the real test split",
+                                    "CI low", "CI high", domain=(0.4, 1.04)), width="stretch")
+            show_table(df.drop(columns=["CI low", "CI high"]))
+            st.caption("The label is a scanner's verdict, not a human judgement, and the scanner has "
+                       "exceptions (for example '*' on actions that cannot be scoped to a resource). "
+                       "That is why real scores are far below the synthetic ones.")
+
+            sub_rows = []
+            for r in real_rows:
+                ss = r["meta"].get("subsets", {})
+                if ss:
+                    sub_rows.append({"System": r["system"],
+                                     **{f"{k.replace('_', ' ')} (n={v['n']})": v["macro_f1"] for k, v in ss.items()}})
+            if sub_rows:
+                st.subheader("Policies that are fully static vs policies with Terraform references")
+                show_table(pd.DataFrame(sub_rows))
+                st.caption("`REF` marks a variable or resource reference the scanner cannot resolve. "
+                           "Macro-F1 here is computed within each group.")
+
+            cv = RES.get("iamreal_cross_validation")
+            if cv:
+                st.subheader("5-fold cross-validation (grouped by policy shape)")
+                cvd = pd.DataFrame([{"System": k, "Macro-F1 (mean)": v["macro_f1"]["mean"],
+                                     "Std": v["macro_f1"]["std"], "Precision": v["precision"]["mean"],
+                                     "Recall": v["recall"]["mean"]} for k, v in cv["systems"].items()])
+                show_table(cvd.sort_values("Macro-F1 (mean)", ascending=False))
+
+            pairs = [("Naive rules", "iam_rules_naive", "iamreal_rules_naive"),
+                     ("Expert rules", "iam_rules_expert", "iamreal_rules_expert"),
+                     ("XGBoost", "iam_xgboost", "iamreal_xgboost"),
+                     ("TF-IDF + LR", "iam_tfidf_lr", "iamreal_tfidf_lr"),
+                     ("CodeBERT", "iam_codebert", "iamreal_codebert"),
+                     ("LLM + LoRA", "iam_llm_lora", "iamreal_llm_lora")]
+            rows = []
+            for name, k_syn, k_real in pairs:
+                if k_syn in RES and k_real in RES:
+                    a, b = RES[k_syn]["binary"]["test"]["macro_f1"], RES[k_real]["binary"]["test"]["macro_f1"]
+                    rows.append({"System": name, "Synthetic test": a, "Real test": b, "Drop": a - b})
+            if rows:
+                st.subheader("Synthetic data vs real data")
+                show_table(pd.DataFrame(rows))
+                st.caption("Synthetic = 'is the policy misconfigured' (11 injected flaws); real = 'would the "
+                           "scanner flag a wildcard'. The two tasks differ, so read the gap as 'real data is "
+                           "much harder', not as a like-for-like loss.")
+            st.markdown("**Transfer:** the rows named 'trained on SYNTHETIC policies' were never trained on "
+                        "real data; they use their wildcard tags to answer the real question.")
 
     # ---- disagreements ------------------------------------------------------
     with tabs[6]:
@@ -738,6 +933,7 @@ def page_method() -> None:
 | AWS IAM Policy Configuration Profiles (Mendeley Data, DOI 10.17632/3pddspdv4v.1, CC BY 4.0) | Synthetic IAM policies | {stats.get('n_records', 1000)} policies, {stats.get('n_misconfigured', 300)} misconfigured | compliant / misconfigured + 11 vulnerability tags |
 | IaC Violation Detection (github.com/ManassehV2/IaC_Violation_Detection) | Real Terraform files from GitHub | train / eval / gold splits | rule IDs reported by tfsec and Terrascan |
 | Challenge set (this project) | 40 hand-written IAM policies | 20 safe, 20 risky | same labels |
+| Real IAM policies (this project) | IAM policies extracted from the real Terraform files above | see Results > Real data | does the tfsec wildcard rule (AVD-AWS-0057) fire |
 
 ### Steps taken to keep the comparison fair
 1. **Statement names removed.** They reveal the label, so every model sees policies without them.
@@ -761,10 +957,15 @@ def page_method() -> None:
 - **Terraform labels were produced by rule-based scanners**, so a model can at best imitate them; it cannot be shown to be better than them on this data.
 - The Terraform rule engine reads text without resolving variables or modules; CodeBERT truncates long files to 512 tokens.
 - The challenge set is small and was written by the same person who wrote the rules.
+- The real-policy labels come from a scanner, apply to whole files, and are only used where they can be
+  attributed to one policy (clean files, or flagged files with a single policy). Flagged files with several
+  policies are dropped, which biases the data towards simple files.
+- Real policies contain unresolved Terraform references (`REF`); the scanner may treat these differently
+  from a human.
 """)
 
 
-PAGES = {"Overview": page_overview, "IAM policy scanner": page_iam,
+PAGES = {"Overview": page_overview, "IAM policy scanner": page_iam, "Real IAM scanner": page_real_iam,
          "Terraform scanner": page_terraform, "Results: models vs rules": page_results,
          "Method and limits": page_method}
 with st.sidebar:

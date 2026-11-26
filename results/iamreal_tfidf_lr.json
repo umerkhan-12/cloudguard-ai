@@ -1,0 +1,1651 @@
+{
+ "key": "iamreal_tfidf_lr",
+ "task": "iam_real",
+ "system": "TF-IDF + logistic regression (trained on real policies)",
+ "family": "classical",
+ "binary": {
+  "test": {
+   "n": 295,
+   "positives": 171,
+   "precision": 0.7837837837837838,
+   "recall": 0.847953216374269,
+   "f1": 0.8146067415730337,
+   "macro_f1": 0.7662777297608758,
+   "accuracy": 0.7762711864406779,
+   "confusion": {
+    "tn": 84,
+    "fp": 40,
+    "fn": 26,
+    "tp": 145
+   },
+   "macro_f1_ci95": [
+    0.7135391645887416,
+    0.8183051551468385
+   ],
+   "pr_auc": 0.8737400932341921,
+   "roc_auc": 0.8447462742878702,
+   "pr_curve": {
+    "precision": [
+     0.5796610169491525,
+     0.5876288659793815,
+     0.5944055944055944,
+     0.604982206405694,
+     0.6159420289855072,
+     0.6236162361623616,
+     0.6353383458646616,
+     0.6436781609195402,
+     0.65625,
+     0.6653386454183267,
+     0.6666666666666666,
+     0.6804979253112033,
+     0.690677966101695,
+     0.7056277056277056,
+     0.7123893805309734,
+     0.7162162162162162,
+     0.728110599078341,
+     0.7311320754716981,
+     0.7439613526570048,
+     0.7475247524752475,
+     0.7614213197969543,
+     0.765625,
+     0.7807486631016043,
+     0.7802197802197802,
+     0.7966101694915254,
+     0.813953488372093,
+     0.8143712574850299,
+     0.8271604938271605,
+     0.8343949044585988,
+     0.8355263157894737,
+     0.8378378378378378,
+     0.8391608391608392,
+     0.8405797101449275,
+     0.849624060150376,
+     0.859375,
+     0.8617886178861789,
+     0.8728813559322034,
+     0.8761061946902655,
+     0.8888888888888888,
+     0.883495145631068,
+     0.8775510204081632,
+     0.8924731182795699,
+     0.8863636363636364,
+     0.891566265060241,
+     0.8846153846153846,
+     0.8918918918918919,
+     0.927536231884058,
+     0.9375,
+     0.9454545454545454,
+     0.94,
+     0.9555555555555556,
+     0.95,
+     0.9428571428571428,
+     0.9333333333333333,
+     0.92,
+     0.95,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "recall": [
+     1.0,
+     1.0,
+     0.9941520467836257,
+     0.9941520467836257,
+     0.9941520467836257,
+     0.9883040935672515,
+     0.9883040935672515,
+     0.9824561403508771,
+     0.9824561403508771,
+     0.9766081871345029,
+     0.9590643274853801,
+     0.9590643274853801,
+     0.9532163742690059,
+     0.9532163742690059,
+     0.9415204678362573,
+     0.9298245614035088,
+     0.9239766081871345,
+     0.9064327485380117,
+     0.9005847953216374,
+     0.8830409356725146,
+     0.8771929824561403,
+     0.8596491228070176,
+     0.8538011695906432,
+     0.8304093567251462,
+     0.8245614035087719,
+     0.8187134502923976,
+     0.7953216374269005,
+     0.783625730994152,
+     0.7660818713450293,
+     0.7426900584795322,
+     0.7251461988304093,
+     0.7017543859649122,
+     0.6783625730994152,
+     0.6608187134502924,
+     0.6432748538011696,
+     0.6198830409356725,
+     0.6023391812865497,
+     0.5789473684210527,
+     0.5614035087719298,
+     0.5321637426900585,
+     0.5029239766081871,
+     0.4853801169590643,
+     0.45614035087719296,
+     0.4327485380116959,
+     0.40350877192982454,
+     0.38596491228070173,
+     0.3742690058479532,
+     0.3508771929824561,
+     0.30409356725146197,
+     0.27485380116959063,
+     0.25146198830409355,
+     0.2222222222222222,
+     0.19298245614035087,
+     0.16374269005847952,
+     0.13450292397660818,
+     0.1111111111111111,
+     0.08771929824561403,
+     0.05847953216374269,
+     0.029239766081871343,
+     0.0
+    ]
+   }
+  }
+ },
+ "test_predictions": {
+  "real-00df4dc4d38c110a": {
+   "verdict": 0,
+   "score": 0.1731,
+   "tags": []
+  },
+  "real-05370d5b89603ce3": {
+   "verdict": 0,
+   "score": 0.3955,
+   "tags": []
+  },
+  "real-05b57f2d68172a9a": {
+   "verdict": 1,
+   "score": 0.7135,
+   "tags": []
+  },
+  "real-05c5df444e87a074": {
+   "verdict": 1,
+   "score": 0.8061,
+   "tags": []
+  },
+  "real-06f1e407bc85c55c": {
+   "verdict": 1,
+   "score": 0.5717,
+   "tags": []
+  },
+  "real-071412a6ae94fd70": {
+   "verdict": 1,
+   "score": 0.9281,
+   "tags": []
+  },
+  "real-072c02a60655b240": {
+   "verdict": 1,
+   "score": 0.5967,
+   "tags": []
+  },
+  "real-079890f3caf1ea33": {
+   "verdict": 1,
+   "score": 0.6996,
+   "tags": []
+  },
+  "real-08d2b3cbb526eedf": {
+   "verdict": 0,
+   "score": 0.4098,
+   "tags": []
+  },
+  "real-092694602fd7a191": {
+   "verdict": 1,
+   "score": 0.8922,
+   "tags": []
+  },
+  "real-0a8968550681159c": {
+   "verdict": 1,
+   "score": 0.9657,
+   "tags": []
+  },
+  "real-0ab6c65b99a46627": {
+   "verdict": 0,
+   "score": 0.1863,
+   "tags": []
+  },
+  "real-0adcbdd986403b08": {
+   "verdict": 0,
+   "score": 0.1648,
+   "tags": []
+  },
+  "real-0c0911dab873a60a": {
+   "verdict": 1,
+   "score": 0.7651,
+   "tags": []
+  },
+  "real-11cdc9e0ed05e862": {
+   "verdict": 1,
+   "score": 0.6574,
+   "tags": []
+  },
+  "real-1373c8cb1a3e124e": {
+   "verdict": 1,
+   "score": 0.8312,
+   "tags": []
+  },
+  "real-14bbb8d21fa11be4": {
+   "verdict": 1,
+   "score": 0.854,
+   "tags": []
+  },
+  "real-15201123c46f679f": {
+   "verdict": 1,
+   "score": 0.8676,
+   "tags": []
+  },
+  "real-15a4623bcc228607": {
+   "verdict": 0,
+   "score": 0.3197,
+   "tags": []
+  },
+  "real-179af31b2d3e9487": {
+   "verdict": 0,
+   "score": 0.0606,
+   "tags": []
+  },
+  "real-18f1ebb0f5b9536a": {
+   "verdict": 0,
+   "score": 0.2557,
+   "tags": []
+  },
+  "real-1906c84d73d03a49": {
+   "verdict": 0,
+   "score": 0.2826,
+   "tags": []
+  },
+  "real-1912c8a780f844ff": {
+   "verdict": 1,
+   "score": 0.8136,
+   "tags": []
+  },
+  "real-1b37f6ebfd21cb45": {
+   "verdict": 0,
+   "score": 0.0575,
+   "tags": []
+  },
+  "real-1b83768022f349ee": {
+   "verdict": 0,
+   "score": 0.1626,
+   "tags": []
+  },
+  "real-1ce1ac36d412f52e": {
+   "verdict": 0,
+   "score": 0.2503,
+   "tags": []
+  },
+  "real-1dd855186def0f21": {
+   "verdict": 1,
+   "score": 0.8002,
+   "tags": []
+  },
+  "real-1ded13250ef73e39": {
+   "verdict": 0,
+   "score": 0.2902,
+   "tags": []
+  },
+  "real-1e2bfbd2c87210d4": {
+   "verdict": 1,
+   "score": 0.7801,
+   "tags": []
+  },
+  "real-1ea6525f4696fab3": {
+   "verdict": 1,
+   "score": 0.7749,
+   "tags": []
+  },
+  "real-210cfdbdb84cbd5e": {
+   "verdict": 0,
+   "score": 0.2394,
+   "tags": []
+  },
+  "real-2278b2258d18fa36": {
+   "verdict": 1,
+   "score": 0.8066,
+   "tags": []
+  },
+  "real-22e98cda0c53c368": {
+   "verdict": 0,
+   "score": 0.3535,
+   "tags": []
+  },
+  "real-23165b918255e475": {
+   "verdict": 0,
+   "score": 0.4293,
+   "tags": []
+  },
+  "real-23a86f3c657f7021": {
+   "verdict": 1,
+   "score": 0.4682,
+   "tags": []
+  },
+  "real-23baa42eea46b443": {
+   "verdict": 1,
+   "score": 0.9008,
+   "tags": []
+  },
+  "real-2401673abbc27916": {
+   "verdict": 1,
+   "score": 0.7707,
+   "tags": []
+  },
+  "real-24414da956e3cb0c": {
+   "verdict": 1,
+   "score": 0.7178,
+   "tags": []
+  },
+  "real-24bf60310ff2cda0": {
+   "verdict": 1,
+   "score": 0.9354,
+   "tags": []
+  },
+  "real-26794e767c2ee2a7": {
+   "verdict": 0,
+   "score": 0.07,
+   "tags": []
+  },
+  "real-26863aa21a5fec4a": {
+   "verdict": 1,
+   "score": 0.7747,
+   "tags": []
+  },
+  "real-26be6850f294baae": {
+   "verdict": 0,
+   "score": 0.154,
+   "tags": []
+  },
+  "real-271128e2cb374e25": {
+   "verdict": 0,
+   "score": 0.2684,
+   "tags": []
+  },
+  "real-2750d61b0493f6bc": {
+   "verdict": 0,
+   "score": 0.0965,
+   "tags": []
+  },
+  "real-275423e4167b5960": {
+   "verdict": 1,
+   "score": 0.8284,
+   "tags": []
+  },
+  "real-278836f85254a415": {
+   "verdict": 1,
+   "score": 0.6343,
+   "tags": []
+  },
+  "real-28621274481cc12e": {
+   "verdict": 1,
+   "score": 0.5335,
+   "tags": []
+  },
+  "real-28b393fac0b555cc": {
+   "verdict": 1,
+   "score": 0.8616,
+   "tags": []
+  },
+  "real-28d0fb879c7a5120": {
+   "verdict": 1,
+   "score": 0.8858,
+   "tags": []
+  },
+  "real-28e28ac63aa72670": {
+   "verdict": 0,
+   "score": 0.3309,
+   "tags": []
+  },
+  "real-28fe7971f815bb26": {
+   "verdict": 0,
+   "score": 0.4186,
+   "tags": []
+  },
+  "real-294b5772029a3802": {
+   "verdict": 0,
+   "score": 0.3822,
+   "tags": []
+  },
+  "real-2aafe8744cf711fc": {
+   "verdict": 0,
+   "score": 0.413,
+   "tags": []
+  },
+  "real-2ad4b8701bd0d27e": {
+   "verdict": 0,
+   "score": 0.1823,
+   "tags": []
+  },
+  "real-2bb9a9c7c8e9c579": {
+   "verdict": 1,
+   "score": 0.7129,
+   "tags": []
+  },
+  "real-2c64264206a922ee": {
+   "verdict": 1,
+   "score": 0.9459,
+   "tags": []
+  },
+  "real-2ca32287986d0fdb": {
+   "verdict": 1,
+   "score": 0.6766,
+   "tags": []
+  },
+  "real-2dd400a80b521048": {
+   "verdict": 1,
+   "score": 0.6807,
+   "tags": []
+  },
+  "real-2e192ec5a49a23de": {
+   "verdict": 0,
+   "score": 0.1349,
+   "tags": []
+  },
+  "real-2f80de56d89ed68e": {
+   "verdict": 1,
+   "score": 0.8997,
+   "tags": []
+  },
+  "real-30e0cb3fae389b2d": {
+   "verdict": 1,
+   "score": 0.6017,
+   "tags": []
+  },
+  "real-3266636db1daa2ad": {
+   "verdict": 0,
+   "score": 0.1399,
+   "tags": []
+  },
+  "real-32f9eff98da3ffa7": {
+   "verdict": 1,
+   "score": 0.8927,
+   "tags": []
+  },
+  "real-3352c8b9e93a24c3": {
+   "verdict": 1,
+   "score": 0.7584,
+   "tags": []
+  },
+  "real-33d147fce1ba8f46": {
+   "verdict": 1,
+   "score": 0.7005,
+   "tags": []
+  },
+  "real-351135acd9c27ca5": {
+   "verdict": 0,
+   "score": 0.3074,
+   "tags": []
+  },
+  "real-3620f7be4ef06193": {
+   "verdict": 1,
+   "score": 0.9203,
+   "tags": []
+  },
+  "real-37a7d4b19871587b": {
+   "verdict": 0,
+   "score": 0.3619,
+   "tags": []
+  },
+  "real-3a54879f8ccb0f60": {
+   "verdict": 0,
+   "score": 0.1864,
+   "tags": []
+  },
+  "real-3a908d4bfaad2b05": {
+   "verdict": 1,
+   "score": 0.6295,
+   "tags": []
+  },
+  "real-3ba265bba8397bdf": {
+   "verdict": 1,
+   "score": 0.8016,
+   "tags": []
+  },
+  "real-3c769570a4ad869d": {
+   "verdict": 0,
+   "score": 0.355,
+   "tags": []
+  },
+  "real-3cc8862b60aedd42": {
+   "verdict": 1,
+   "score": 0.6233,
+   "tags": []
+  },
+  "real-424cf2968606a29c": {
+   "verdict": 1,
+   "score": 0.7793,
+   "tags": []
+  },
+  "real-42e354da5283f96d": {
+   "verdict": 1,
+   "score": 0.8552,
+   "tags": []
+  },
+  "real-433002c60f172df6": {
+   "verdict": 1,
+   "score": 0.9167,
+   "tags": []
+  },
+  "real-4429554791cf653b": {
+   "verdict": 1,
+   "score": 0.9243,
+   "tags": []
+  },
+  "real-45d15b0c1f144261": {
+   "verdict": 1,
+   "score": 0.867,
+   "tags": []
+  },
+  "real-46743139b453e916": {
+   "verdict": 1,
+   "score": 0.4636,
+   "tags": []
+  },
+  "real-4879cd7c298f845f": {
+   "verdict": 0,
+   "score": 0.3552,
+   "tags": []
+  },
+  "real-48d1222fd5673724": {
+   "verdict": 1,
+   "score": 0.8907,
+   "tags": []
+  },
+  "real-4b24d16bb3dffcaa": {
+   "verdict": 1,
+   "score": 0.8618,
+   "tags": []
+  },
+  "real-4bc67747aac54109": {
+   "verdict": 1,
+   "score": 0.7686,
+   "tags": []
+  },
+  "real-4f76fed89e1420c7": {
+   "verdict": 1,
+   "score": 0.6508,
+   "tags": []
+  },
+  "real-4fb5bcf55b913cac": {
+   "verdict": 1,
+   "score": 0.6795,
+   "tags": []
+  },
+  "real-4fdd6efe924d7959": {
+   "verdict": 1,
+   "score": 0.9188,
+   "tags": []
+  },
+  "real-50d9ca9f3ececf9b": {
+   "verdict": 1,
+   "score": 0.5551,
+   "tags": []
+  },
+  "real-523e1a1bdb943f9b": {
+   "verdict": 1,
+   "score": 0.8503,
+   "tags": []
+  },
+  "real-52e7cc2ee53b9f6c": {
+   "verdict": 0,
+   "score": 0.1923,
+   "tags": []
+  },
+  "real-530206bebf3a4c65": {
+   "verdict": 1,
+   "score": 0.4877,
+   "tags": []
+  },
+  "real-5340f5efed7998ab": {
+   "verdict": 0,
+   "score": 0.3848,
+   "tags": []
+  },
+  "real-535044383110329d": {
+   "verdict": 1,
+   "score": 0.927,
+   "tags": []
+  },
+  "real-5386b5cbbc414a5f": {
+   "verdict": 0,
+   "score": 0.2827,
+   "tags": []
+  },
+  "real-542d2b2fe937bb19": {
+   "verdict": 1,
+   "score": 0.7928,
+   "tags": []
+  },
+  "real-5493d39ca22534cc": {
+   "verdict": 0,
+   "score": 0.0785,
+   "tags": []
+  },
+  "real-567d7555700e19b8": {
+   "verdict": 1,
+   "score": 0.867,
+   "tags": []
+  },
+  "real-571db5e2160f4b42": {
+   "verdict": 0,
+   "score": 0.2084,
+   "tags": []
+  },
+  "real-5744545185b8f6d6": {
+   "verdict": 1,
+   "score": 0.4693,
+   "tags": []
+  },
+  "real-58495fa1b3c0c9ce": {
+   "verdict": 1,
+   "score": 0.8109,
+   "tags": []
+  },
+  "real-59af624dd0e8e672": {
+   "verdict": 1,
+   "score": 0.8977,
+   "tags": []
+  },
+  "real-59e91ba9c996a663": {
+   "verdict": 1,
+   "score": 0.9616,
+   "tags": []
+  },
+  "real-5bcca7e245c1763c": {
+   "verdict": 0,
+   "score": 0.2473,
+   "tags": []
+  },
+  "real-5bef958c0e291d82": {
+   "verdict": 0,
+   "score": 0.3018,
+   "tags": []
+  },
+  "real-5c6a42b023f0da80": {
+   "verdict": 1,
+   "score": 0.7313,
+   "tags": []
+  },
+  "real-5ce6b72750d1c1b0": {
+   "verdict": 1,
+   "score": 0.7925,
+   "tags": []
+  },
+  "real-5dfbd4299551acd6": {
+   "verdict": 0,
+   "score": 0.4087,
+   "tags": []
+  },
+  "real-5e42b3ec6470a5d6": {
+   "verdict": 0,
+   "score": 0.3299,
+   "tags": []
+  },
+  "real-5fc2d8d690d3b62f": {
+   "verdict": 1,
+   "score": 0.9286,
+   "tags": []
+  },
+  "real-602d90def8dbe415": {
+   "verdict": 0,
+   "score": 0.1944,
+   "tags": []
+  },
+  "real-60f9e83625ffb9e2": {
+   "verdict": 1,
+   "score": 0.9278,
+   "tags": []
+  },
+  "real-638ce77058a88ffd": {
+   "verdict": 1,
+   "score": 0.8137,
+   "tags": []
+  },
+  "real-644b1bd999021604": {
+   "verdict": 1,
+   "score": 0.5817,
+   "tags": []
+  },
+  "real-66ab4570523f871f": {
+   "verdict": 0,
+   "score": 0.0181,
+   "tags": []
+  },
+  "real-670cdb2dcf78a236": {
+   "verdict": 1,
+   "score": 0.669,
+   "tags": []
+  },
+  "real-679a37bc5160ecb6": {
+   "verdict": 0,
+   "score": 0.2685,
+   "tags": []
+  },
+  "real-67cfdcf944fd3e17": {
+   "verdict": 0,
+   "score": 0.3907,
+   "tags": []
+  },
+  "real-69a918509f1acd1a": {
+   "verdict": 0,
+   "score": 0.3983,
+   "tags": []
+  },
+  "real-6a4f48592b876f83": {
+   "verdict": 1,
+   "score": 0.838,
+   "tags": []
+  },
+  "real-6b67c3e6ac2efcd3": {
+   "verdict": 1,
+   "score": 0.8327,
+   "tags": []
+  },
+  "real-6c924618480e1b75": {
+   "verdict": 0,
+   "score": 0.2764,
+   "tags": []
+  },
+  "real-6d99b697f9c08de0": {
+   "verdict": 1,
+   "score": 0.5393,
+   "tags": []
+  },
+  "real-6dab65f0fda284e3": {
+   "verdict": 1,
+   "score": 0.5619,
+   "tags": []
+  },
+  "real-6ddd86a6afa74a40": {
+   "verdict": 0,
+   "score": 0.2121,
+   "tags": []
+  },
+  "real-6df7b890d5570a42": {
+   "verdict": 1,
+   "score": 0.9163,
+   "tags": []
+  },
+  "real-6e7bdf6b7624995c": {
+   "verdict": 1,
+   "score": 0.4991,
+   "tags": []
+  },
+  "real-6ed940e896fe99d4": {
+   "verdict": 0,
+   "score": 0.3424,
+   "tags": []
+  },
+  "real-6fc43b498cb57ad8": {
+   "verdict": 1,
+   "score": 0.8643,
+   "tags": []
+  },
+  "real-71a2b4d7e38ddc0c": {
+   "verdict": 1,
+   "score": 0.9203,
+   "tags": []
+  },
+  "real-71af3e20e93eafa0": {
+   "verdict": 1,
+   "score": 0.7162,
+   "tags": []
+  },
+  "real-7255e4d016b4a77a": {
+   "verdict": 1,
+   "score": 0.832,
+   "tags": []
+  },
+  "real-7458f66ad63693fb": {
+   "verdict": 0,
+   "score": 0.2818,
+   "tags": []
+  },
+  "real-78fed2070174ed97": {
+   "verdict": 1,
+   "score": 0.725,
+   "tags": []
+  },
+  "real-79157df50c8f5e9e": {
+   "verdict": 0,
+   "score": 0.346,
+   "tags": []
+  },
+  "real-7f90baa4921a487f": {
+   "verdict": 0,
+   "score": 0.3757,
+   "tags": []
+  },
+  "real-807bdcee2d7a2afe": {
+   "verdict": 1,
+   "score": 0.7118,
+   "tags": []
+  },
+  "real-80d1263b7c1247f1": {
+   "verdict": 0,
+   "score": 0.2033,
+   "tags": []
+  },
+  "real-813470942480520c": {
+   "verdict": 1,
+   "score": 0.895,
+   "tags": []
+  },
+  "real-82abc41848bd3613": {
+   "verdict": 1,
+   "score": 0.7939,
+   "tags": []
+  },
+  "real-82d620fb474ad6db": {
+   "verdict": 1,
+   "score": 0.8702,
+   "tags": []
+  },
+  "real-831eeee356d96a32": {
+   "verdict": 1,
+   "score": 0.8478,
+   "tags": []
+  },
+  "real-8353f715414027a2": {
+   "verdict": 1,
+   "score": 0.7288,
+   "tags": []
+  },
+  "real-83b5feb18e3ca026": {
+   "verdict": 1,
+   "score": 0.9174,
+   "tags": []
+  },
+  "real-83fb2e3eabfc987d": {
+   "verdict": 1,
+   "score": 0.7608,
+   "tags": []
+  },
+  "real-842aa1e7fd56980a": {
+   "verdict": 1,
+   "score": 0.8699,
+   "tags": []
+  },
+  "real-8443860710424a1a": {
+   "verdict": 0,
+   "score": 0.4262,
+   "tags": []
+  },
+  "real-857587f1f3fcdf6b": {
+   "verdict": 1,
+   "score": 0.4723,
+   "tags": []
+  },
+  "real-85b1ad2279926741": {
+   "verdict": 0,
+   "score": 0.3723,
+   "tags": []
+  },
+  "real-886c4c1b7955d953": {
+   "verdict": 1,
+   "score": 0.7546,
+   "tags": []
+  },
+  "real-88932815cda49baf": {
+   "verdict": 1,
+   "score": 0.9857,
+   "tags": []
+  },
+  "real-8b71463247d646ed": {
+   "verdict": 0,
+   "score": 0.18,
+   "tags": []
+  },
+  "real-8bb5274d7dc3aceb": {
+   "verdict": 1,
+   "score": 0.9009,
+   "tags": []
+  },
+  "real-8c47f0af1c40ab5d": {
+   "verdict": 1,
+   "score": 0.6727,
+   "tags": []
+  },
+  "real-8d110e93bd54c3e9": {
+   "verdict": 1,
+   "score": 0.7036,
+   "tags": []
+  },
+  "real-8db42782829a2365": {
+   "verdict": 1,
+   "score": 0.6771,
+   "tags": []
+  },
+  "real-8dbe6d098e486c7f": {
+   "verdict": 0,
+   "score": 0.1609,
+   "tags": []
+  },
+  "real-8f380d5b10651294": {
+   "verdict": 1,
+   "score": 0.9788,
+   "tags": []
+  },
+  "real-8fa7e7072d067629": {
+   "verdict": 1,
+   "score": 0.9543,
+   "tags": []
+  },
+  "real-90686981b1145e9c": {
+   "verdict": 1,
+   "score": 0.8436,
+   "tags": []
+  },
+  "real-90d238851f3d8683": {
+   "verdict": 1,
+   "score": 0.849,
+   "tags": []
+  },
+  "real-90efe09f933aa891": {
+   "verdict": 1,
+   "score": 0.9327,
+   "tags": []
+  },
+  "real-9182392feb85fced": {
+   "verdict": 1,
+   "score": 0.5286,
+   "tags": []
+  },
+  "real-9253c3a1f73063ba": {
+   "verdict": 1,
+   "score": 0.6242,
+   "tags": []
+  },
+  "real-926b42bbc8b802f8": {
+   "verdict": 1,
+   "score": 0.4731,
+   "tags": []
+  },
+  "real-931edae02b175742": {
+   "verdict": 0,
+   "score": 0.4453,
+   "tags": []
+  },
+  "real-950d9c61d78148c0": {
+   "verdict": 1,
+   "score": 0.4585,
+   "tags": []
+  },
+  "real-9549e667368c6a84": {
+   "verdict": 1,
+   "score": 0.8342,
+   "tags": []
+  },
+  "real-9599c3cfe9b42753": {
+   "verdict": 1,
+   "score": 0.9718,
+   "tags": []
+  },
+  "real-98ccc25616f80168": {
+   "verdict": 0,
+   "score": 0.1755,
+   "tags": []
+  },
+  "real-98cecb55c81fdbd0": {
+   "verdict": 1,
+   "score": 0.9247,
+   "tags": []
+  },
+  "real-99e7678e6944b276": {
+   "verdict": 0,
+   "score": 0.3604,
+   "tags": []
+  },
+  "real-9b0f97585700735d": {
+   "verdict": 1,
+   "score": 0.6183,
+   "tags": []
+  },
+  "real-9bdc894c538e9a54": {
+   "verdict": 1,
+   "score": 0.9339,
+   "tags": []
+  },
+  "real-9e1de6fbe7df8b85": {
+   "verdict": 0,
+   "score": 0.1864,
+   "tags": []
+  },
+  "real-9ed978a4cc5df529": {
+   "verdict": 0,
+   "score": 0.2109,
+   "tags": []
+  },
+  "real-a0051f1e51c66d1e": {
+   "verdict": 1,
+   "score": 0.9697,
+   "tags": []
+  },
+  "real-a0923b6256c4c07b": {
+   "verdict": 1,
+   "score": 0.4777,
+   "tags": []
+  },
+  "real-a1c3d5d430993d7d": {
+   "verdict": 0,
+   "score": 0.2543,
+   "tags": []
+  },
+  "real-a20cd571893756c1": {
+   "verdict": 1,
+   "score": 0.6303,
+   "tags": []
+  },
+  "real-a4170b55aee8aa17": {
+   "verdict": 1,
+   "score": 0.7675,
+   "tags": []
+  },
+  "real-a41990ac44ac75d6": {
+   "verdict": 1,
+   "score": 0.5285,
+   "tags": []
+  },
+  "real-a4252a354ae81d59": {
+   "verdict": 1,
+   "score": 0.6579,
+   "tags": []
+  },
+  "real-a57d1265eca0c01d": {
+   "verdict": 0,
+   "score": 0.4438,
+   "tags": []
+  },
+  "real-a5a76d4c7ef23633": {
+   "verdict": 1,
+   "score": 0.8723,
+   "tags": []
+  },
+  "real-a6bf1ebd91c10602": {
+   "verdict": 0,
+   "score": 0.3117,
+   "tags": []
+  },
+  "real-a7c762e488be38d8": {
+   "verdict": 1,
+   "score": 0.7649,
+   "tags": []
+  },
+  "real-a9aee630aa88c869": {
+   "verdict": 0,
+   "score": 0.2037,
+   "tags": []
+  },
+  "real-aaa5a2508f4200b4": {
+   "verdict": 1,
+   "score": 0.648,
+   "tags": []
+  },
+  "real-ab6fea3e98f5f715": {
+   "verdict": 0,
+   "score": 0.2766,
+   "tags": []
+  },
+  "real-ac4845e9948a09d2": {
+   "verdict": 0,
+   "score": 0.2814,
+   "tags": []
+  },
+  "real-ae8edefc1f0a6ad0": {
+   "verdict": 1,
+   "score": 0.839,
+   "tags": []
+  },
+  "real-af02ca340ff4f20e": {
+   "verdict": 1,
+   "score": 0.5819,
+   "tags": []
+  },
+  "real-af098d69b6dde8bd": {
+   "verdict": 1,
+   "score": 0.6209,
+   "tags": []
+  },
+  "real-af43ffc3bed95818": {
+   "verdict": 1,
+   "score": 0.8997,
+   "tags": []
+  },
+  "real-af5012eb199c8f9c": {
+   "verdict": 0,
+   "score": 0.2387,
+   "tags": []
+  },
+  "real-b157084856feb532": {
+   "verdict": 1,
+   "score": 0.8853,
+   "tags": []
+  },
+  "real-b27ffababf9fb2f7": {
+   "verdict": 0,
+   "score": 0.3173,
+   "tags": []
+  },
+  "real-b60e458cac7ee460": {
+   "verdict": 1,
+   "score": 0.9555,
+   "tags": []
+  },
+  "real-b60e92e6fa6618b2": {
+   "verdict": 0,
+   "score": 0.0136,
+   "tags": []
+  },
+  "real-b651458a9e7a8507": {
+   "verdict": 0,
+   "score": 0.4465,
+   "tags": []
+  },
+  "real-b6b0f54526cc361b": {
+   "verdict": 0,
+   "score": 0.4315,
+   "tags": []
+  },
+  "real-b8d0c61158a14ea2": {
+   "verdict": 0,
+   "score": 0.2724,
+   "tags": []
+  },
+  "real-b993b56888e4028b": {
+   "verdict": 1,
+   "score": 0.7551,
+   "tags": []
+  },
+  "real-b9e623763efad08c": {
+   "verdict": 1,
+   "score": 0.7132,
+   "tags": []
+  },
+  "real-bbc751be8d3a04db": {
+   "verdict": 1,
+   "score": 0.7425,
+   "tags": []
+  },
+  "real-bcac32a2fa8fd9e8": {
+   "verdict": 0,
+   "score": 0.3714,
+   "tags": []
+  },
+  "real-bcd5ae4aa1ab9205": {
+   "verdict": 0,
+   "score": 0.4002,
+   "tags": []
+  },
+  "real-bdd2415e677d15c1": {
+   "verdict": 1,
+   "score": 0.7503,
+   "tags": []
+  },
+  "real-bdeb4084c785a9af": {
+   "verdict": 1,
+   "score": 0.9697,
+   "tags": []
+  },
+  "real-bf033482fc40cdb3": {
+   "verdict": 0,
+   "score": 0.4453,
+   "tags": []
+  },
+  "real-bfa6525c2b9e1c5f": {
+   "verdict": 0,
+   "score": 0.4389,
+   "tags": []
+  },
+  "real-c009d3c92c569e29": {
+   "verdict": 1,
+   "score": 0.4943,
+   "tags": []
+  },
+  "real-c0c84fce0f6b94e5": {
+   "verdict": 0,
+   "score": 0.4425,
+   "tags": []
+  },
+  "real-c0e3306b75ce6d2c": {
+   "verdict": 0,
+   "score": 0.0697,
+   "tags": []
+  },
+  "real-c2bad122b48ec269": {
+   "verdict": 0,
+   "score": 0.383,
+   "tags": []
+  },
+  "real-c2d9d1a3942510ab": {
+   "verdict": 0,
+   "score": 0.2667,
+   "tags": []
+  },
+  "real-c46dd91d1dcf69b4": {
+   "verdict": 0,
+   "score": 0.2477,
+   "tags": []
+  },
+  "real-c582f6e10f9597dd": {
+   "verdict": 0,
+   "score": 0.1412,
+   "tags": []
+  },
+  "real-c5a72199891620e1": {
+   "verdict": 0,
+   "score": 0.0788,
+   "tags": []
+  },
+  "real-c62ddfe3dce5ed42": {
+   "verdict": 1,
+   "score": 0.7539,
+   "tags": []
+  },
+  "real-c6d83b084b5a08ec": {
+   "verdict": 0,
+   "score": 0.3416,
+   "tags": []
+  },
+  "real-c90187bb5ca1cb5d": {
+   "verdict": 1,
+   "score": 0.4926,
+   "tags": []
+  },
+  "real-ca0fb0f72492528d": {
+   "verdict": 1,
+   "score": 0.8882,
+   "tags": []
+  },
+  "real-ca610dd364e12c8e": {
+   "verdict": 0,
+   "score": 0.4413,
+   "tags": []
+  },
+  "real-cbb9ca407f195de4": {
+   "verdict": 1,
+   "score": 0.7853,
+   "tags": []
+  },
+  "real-cc09c04354dc42e6": {
+   "verdict": 1,
+   "score": 0.722,
+   "tags": []
+  },
+  "real-cc0facb219de65e2": {
+   "verdict": 1,
+   "score": 0.854,
+   "tags": []
+  },
+  "real-cd7dfd228bbcdf4b": {
+   "verdict": 0,
+   "score": 0.1025,
+   "tags": []
+  },
+  "real-cdac90edc73ba4f8": {
+   "verdict": 1,
+   "score": 0.8949,
+   "tags": []
+  },
+  "real-cf48d2227becd0e6": {
+   "verdict": 0,
+   "score": 0.3682,
+   "tags": []
+  },
+  "real-d01898f48e1151db": {
+   "verdict": 1,
+   "score": 0.633,
+   "tags": []
+  },
+  "real-d3035d14a0ab91d5": {
+   "verdict": 1,
+   "score": 0.5671,
+   "tags": []
+  },
+  "real-d3823b057953a0da": {
+   "verdict": 1,
+   "score": 0.8548,
+   "tags": []
+  },
+  "real-d618e25dfd3a53d4": {
+   "verdict": 1,
+   "score": 0.5399,
+   "tags": []
+  },
+  "real-d65a6707bebe4393": {
+   "verdict": 1,
+   "score": 0.7217,
+   "tags": []
+  },
+  "real-d69ca2a93feef2a1": {
+   "verdict": 0,
+   "score": 0.0682,
+   "tags": []
+  },
+  "real-d7193ffd09a66228": {
+   "verdict": 0,
+   "score": 0.0977,
+   "tags": []
+  },
+  "real-d7687507cef039da": {
+   "verdict": 1,
+   "score": 0.7328,
+   "tags": []
+  },
+  "real-d9a8707eaec54ff6": {
+   "verdict": 1,
+   "score": 0.8191,
+   "tags": []
+  },
+  "real-d9a8e089b61b2200": {
+   "verdict": 1,
+   "score": 0.8805,
+   "tags": []
+  },
+  "real-da71057515d0aa99": {
+   "verdict": 0,
+   "score": 0.4315,
+   "tags": []
+  },
+  "real-dac4ba21d8e31961": {
+   "verdict": 1,
+   "score": 0.854,
+   "tags": []
+  },
+  "real-db4e781f45ff2b01": {
+   "verdict": 0,
+   "score": 0.224,
+   "tags": []
+  },
+  "real-dcc49690bd5c4e48": {
+   "verdict": 1,
+   "score": 0.8816,
+   "tags": []
+  },
+  "real-de2a338d02ffff83": {
+   "verdict": 0,
+   "score": 0.185,
+   "tags": []
+  },
+  "real-dfb06de712cb5347": {
+   "verdict": 0,
+   "score": 0.0729,
+   "tags": []
+  },
+  "real-dfbb0889b73e4738": {
+   "verdict": 1,
+   "score": 0.8898,
+   "tags": []
+  },
+  "real-dfd1295e3b0f4021": {
+   "verdict": 1,
+   "score": 0.7924,
+   "tags": []
+  },
+  "real-dfe3ca829ee50fae": {
+   "verdict": 1,
+   "score": 0.8755,
+   "tags": []
+  },
+  "real-e09829a8f7ad121c": {
+   "verdict": 1,
+   "score": 0.7177,
+   "tags": []
+  },
+  "real-e0b59854b942dc3c": {
+   "verdict": 0,
+   "score": 0.1134,
+   "tags": []
+  },
+  "real-e0ec693e3fda9d20": {
+   "verdict": 1,
+   "score": 0.8779,
+   "tags": []
+  },
+  "real-e0f4b63875807adf": {
+   "verdict": 1,
+   "score": 0.5163,
+   "tags": []
+  },
+  "real-e1386a752d363b62": {
+   "verdict": 1,
+   "score": 0.7169,
+   "tags": []
+  },
+  "real-e2e21aee0a707d2e": {
+   "verdict": 1,
+   "score": 0.8423,
+   "tags": []
+  },
+  "real-e33f6c9ea117b60a": {
+   "verdict": 1,
+   "score": 0.4686,
+   "tags": []
+  },
+  "real-e410edfb67c68b5e": {
+   "verdict": 1,
+   "score": 0.9882,
+   "tags": []
+  },
+  "real-e4bb3f19cc2a681f": {
+   "verdict": 0,
+   "score": 0.1427,
+   "tags": []
+  },
+  "real-e5e7eb41e85c036b": {
+   "verdict": 1,
+   "score": 0.897,
+   "tags": []
+  },
+  "real-e60401483b185d08": {
+   "verdict": 1,
+   "score": 0.6034,
+   "tags": []
+  },
+  "real-e62d78d27564903c": {
+   "verdict": 0,
+   "score": 0.2673,
+   "tags": []
+  },
+  "real-e968a983da1f78b8": {
+   "verdict": 0,
+   "score": 0.0794,
+   "tags": []
+  },
+  "real-e97f64472df9e6c7": {
+   "verdict": 1,
+   "score": 0.872,
+   "tags": []
+  },
+  "real-eb4aab18c86ec0f5": {
+   "verdict": 1,
+   "score": 0.6435,
+   "tags": []
+  },
+  "real-ecaf60806fd3474f": {
+   "verdict": 0,
+   "score": 0.2407,
+   "tags": []
+  },
+  "real-ecdeed57011ca138": {
+   "verdict": 1,
+   "score": 0.7805,
+   "tags": []
+  },
+  "real-ed4c335d3b025e4b": {
+   "verdict": 0,
+   "score": 0.2654,
+   "tags": []
+  },
+  "real-ee59dde444440005": {
+   "verdict": 0,
+   "score": 0.3208,
+   "tags": []
+  },
+  "real-eed634c1f9ee06e3": {
+   "verdict": 1,
+   "score": 0.6279,
+   "tags": []
+  },
+  "real-ef3692e74916ced6": {
+   "verdict": 1,
+   "score": 0.7769,
+   "tags": []
+  },
+  "real-ef93b107bb180c5f": {
+   "verdict": 0,
+   "score": 0.3567,
+   "tags": []
+  },
+  "real-ef9e5d6d8462a143": {
+   "verdict": 1,
+   "score": 0.5698,
+   "tags": []
+  },
+  "real-efaac65747cd11bc": {
+   "verdict": 1,
+   "score": 0.7448,
+   "tags": []
+  },
+  "real-efab4a6f380d8f3a": {
+   "verdict": 1,
+   "score": 0.7585,
+   "tags": []
+  },
+  "real-f01ed09d89feba58": {
+   "verdict": 1,
+   "score": 0.6417,
+   "tags": []
+  },
+  "real-f0c39d891e5306a4": {
+   "verdict": 1,
+   "score": 0.8094,
+   "tags": []
+  },
+  "real-f0d56b0bd489755e": {
+   "verdict": 0,
+   "score": 0.1705,
+   "tags": []
+  },
+  "real-f25f899c83b5d3eb": {
+   "verdict": 0,
+   "score": 0.0599,
+   "tags": []
+  },
+  "real-f340ad214b0e1341": {
+   "verdict": 1,
+   "score": 0.7806,
+   "tags": []
+  },
+  "real-f3b7060be23f5cc0": {
+   "verdict": 0,
+   "score": 0.2435,
+   "tags": []
+  },
+  "real-f406cd4197354706": {
+   "verdict": 1,
+   "score": 0.8837,
+   "tags": []
+  },
+  "real-f41151c41e3e4d0f": {
+   "verdict": 1,
+   "score": 0.8231,
+   "tags": []
+  },
+  "real-f48d3548cd1bb1f6": {
+   "verdict": 1,
+   "score": 0.854,
+   "tags": []
+  },
+  "real-f4af789401d7a91e": {
+   "verdict": 0,
+   "score": 0.307,
+   "tags": []
+  },
+  "real-f56ffd005b0436bf": {
+   "verdict": 1,
+   "score": 0.6165,
+   "tags": []
+  },
+  "real-f6023234d7cfc11d": {
+   "verdict": 0,
+   "score": 0.08,
+   "tags": []
+  },
+  "real-f6463988f345c3e5": {
+   "verdict": 1,
+   "score": 0.5668,
+   "tags": []
+  },
+  "real-f668120b72e5ebcc": {
+   "verdict": 1,
+   "score": 0.8443,
+   "tags": []
+  },
+  "real-f6b82026508d1891": {
+   "verdict": 1,
+   "score": 0.4707,
+   "tags": []
+  },
+  "real-f715f92721900b98": {
+   "verdict": 1,
+   "score": 0.5921,
+   "tags": []
+  },
+  "real-f7c6ba54ac73c5fb": {
+   "verdict": 1,
+   "score": 0.7981,
+   "tags": []
+  },
+  "real-fa5209b4a66f838b": {
+   "verdict": 0,
+   "score": 0.2172,
+   "tags": []
+  },
+  "real-fb196bea64ef764b": {
+   "verdict": 1,
+   "score": 0.4517,
+   "tags": []
+  },
+  "real-fc1f55e760eba648": {
+   "verdict": 1,
+   "score": 0.854,
+   "tags": []
+  },
+  "real-fd8e5c1dcb896f19": {
+   "verdict": 0,
+   "score": 0.2926,
+   "tags": []
+  },
+  "real-fe3fb914742a6ace": {
+   "verdict": 1,
+   "score": 0.8633,
+   "tags": []
+  }
+ },
+ "meta": {
+  "n_train": 1380,
+  "subsets": {
+   "fully_static": {
+    "n": 140,
+    "positives": 119,
+    "macro_f1": 0.5982783357245337,
+    "precision": 0.8740157480314961,
+    "recall": 0.9327731092436975
+   },
+   "has_references": {
+    "n": 155,
+    "positives": 52,
+    "macro_f1": 0.7040909090909091,
+    "precision": 0.5862068965517241,
+    "recall": 0.6538461538461539
+   }
+  }
+ }
+}

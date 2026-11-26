@@ -1,0 +1,37 @@
+{
+ "key": "iamreal_dataset_stats",
+ "task": "iam_real",
+ "family": "stats",
+ "files_with_iam_resources": 10906,
+ "policies_parsed": 6779,
+ "sources_unparsed": 1093,
+ "dropped_ambiguous_positive": 3792,
+ "unique_policies": 1970,
+ "label_conflicts_dropped": 46,
+ "terraform_files": {
+  "train": 41008,
+  "eval": 5687,
+  "gold": 696
+ },
+ "positives": 1142,
+ "by_source": {
+  "heredoc": 594,
+  "datadoc": 630,
+  "jsonencode": 746
+ },
+ "splits": {
+  "train": {
+   "n": 1380,
+   "flagged": 800
+  },
+  "val": {
+   "n": 295,
+   "flagged": 171
+  },
+  "test": {
+   "n": 295,
+   "flagged": 171
+  }
+ },
+ "splits_sha1": "0368b3531551"
+}

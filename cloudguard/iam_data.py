@@ -82,7 +82,9 @@ def policy_to_text(policy: dict, context: dict | None = None, keep_sid: bool = F
 
 
 def record_text(rec: dict, keep_sid: bool = False) -> str:
-    return policy_to_text(rec["policy_document"], record_context(rec), keep_sid)
+    """Text form of a record; real policies carry no IAM context, so no header is added."""
+    context = record_context(rec) if rec.get("context") else None
+    return policy_to_text(rec["policy_document"], context, keep_sid)
 
 
 def policy_hash(policy: dict) -> str:
@@ -90,12 +92,13 @@ def policy_hash(policy: dict) -> str:
     return hashlib.sha1(text.encode()).hexdigest()[:16]
 
 
-def label_matrix(records: Iterable[dict]) -> np.ndarray:
-    """[n, 12] array: column 0 = misconfigured, columns 1.. = the 11 tags."""
+def label_matrix(records: Iterable[dict], tag_names=None) -> np.ndarray:
+    """[n, 1 + len(tags)] array: column 0 = misconfigured, columns 1.. = the tags."""
+    tag_names = C.IAM_VULNS if tag_names is None else list(tag_names)
     rows = []
     for r in records:
         tags = set(r.get("vulnerabilities") or [])
-        rows.append([int(r["label"])] + [int(v in tags) for v in C.IAM_VULNS])
+        rows.append([int(r["label"])] + [int(v in tags) for v in tag_names])
     return np.asarray(rows, dtype=np.int64)
 
 

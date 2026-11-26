@@ -14,16 +14,27 @@ and a GUI for the demo.
 | Generative LLM | Qwen2.5-Coder + LoRA, generates the audit as JSON; compared with zero-shot | Colab GPU |
 | Hybrid | flagged if either the rules or XGBoost flag it | - |
 
+**Data.** Synthetic IAM policies (Mendeley Data), real Terraform from GitHub (labelled by tfsec and
+Terrascan), and **real IAM policies harvested from those Terraform files** and labelled by the
+scanner's wildcard rule. Models are trained and tested on the real data as well as the synthetic set.
+
 ## Quick start (your PC, no GPU needed)
 
 ```bash
 pip install -r requirements.txt
 ```
 ```bash
-python -m cloudguard.download
+python -m cloudguard.download --tf-train
 ```
 ```bash
 python -m cloudguard.train_classical --task all
+```
+Real data track (builds the real IAM dataset from the Terraform files, then trains on it):
+```bash
+python -m cloudguard.real_iam
+```
+```bash
+python -m cloudguard.train_real
 ```
 ```bash
 streamlit run app/streamlit_app.py
@@ -36,17 +47,32 @@ as recorded predictions for the dataset samples rather than running live.
 
 ## GPU training on Google Colab
 
-1. `python scripts/make_colab_bundle.py` creates `cloudguard_colab.zip` (64 KB).
+1. `python scripts/make_colab_bundle.py` creates `cloudguard_colab.zip` (about 80 KB).
 2. Open `notebooks/CloudGuard_Colab_Training.ipynb` in Colab, set
    `Runtime > Change runtime type > T4 GPU`, then `Runtime > Run all`.
-3. Upload `cloudguard_colab.zip` when cell 2 asks.
+3. Upload `cloudguard_colab.zip` when cell 3 asks. Allow Google Drive access if it asks
+   (results are kept there, so a disconnected session loses nothing).
 4. The last cell downloads `cloudguard_results.zip`. Import it:
    `python scripts/import_colab_results.py path\to\cloudguard_results.zip`
-5. Restart the app. The "Fine-tuning" tab and the extra verdict cards are now filled in.
+5. Restart the app. The dashboard now shows every trained system.
 
-The notebook downloads the datasets itself, including the 100 MB Terraform train split
-that the quick local run skips. A full executed copy of the run that produced the results below
-is kept in `notebooks/CloudGuard_Colab_Training_executed.ipynb` (T4 GPU, outputs included).
+The notebook downloads the datasets and builds the real-policy dataset itself. It runs about
+**3.5-4 hours** on a T4 with 3 seeds (about 1.5 hours with `SEEDS = [0]`). Every step is skipped
+if its result already exists, and a failing step stops the notebook with a red message, so
+re-running after a disconnect resumes where it stopped.
+
+What the run trains (3 seeds each, mean and spread reported):
+
+| Step | Model | Data |
+|---|---|---|
+| 6 | CodeBERT, plain and with the rare-flaw boost | synthetic IAM |
+| 7 | CodeBERT | **real** IAM |
+| 8 | CodeBERT with 4 windows per file (nothing truncated) | Terraform |
+| 9 | Qwen2.5-Coder + LoRA, plain and boosted, zero-shot baseline in the same pass | synthetic IAM |
+| 10 | Qwen2.5-Coder + LoRA, zero-shot baseline in the same pass | **real** IAM |
+
+`notebooks/CloudGuard_Colab_Training_executed.ipynb` is the executed copy of the *first* Colab run
+(single seed, truncated Terraform, synthetic IAM only).
 
 ## Results
 
@@ -80,6 +106,48 @@ styles the training data never used. "CV" = 5-fold cross-validation over all 1,0
 
 Measured on a T4: IAM CodeBERT 1.5 min, Terraform CodeBERT 27 min, LoRA 6.8 min (it trains
 4.4M of 1,548M parameters, 0.28%).
+
+## Real-data results (IAM policies from real GitHub Terraform)
+
+**How the data was made.** 47,391 real Terraform files (train, eval and gold splits of the IaC
+Violation Detection dataset) were searched for IAM policies: JSON heredocs, `jsonencode(...)`
+and `aws_iam_policy_document` blocks that a policy resource uses. 6,779 were parsed. The label is
+the scanner's verdict for the wildcard rule (tfsec/Trivy AVD-AWS-0057), and it is only kept
+where it can be attributed to one policy:
+
+- file with no finding -> every policy in it is a negative;
+- file with a finding -> a positive only if the file holds exactly one policy;
+  3,792 flagged policies in multi-policy files were dropped.
+
+After removing duplicates and 46 policies whose copies carried conflicting labels: **1,970 unique
+policies, 1,142 flagged**. The split is grouped by policy *shape* (same actions, same kind of
+resources, any names), so near-identical copies never straddle train and test:
+1,380 train / 295 validation / 295 test (171 flagged in the test set). Statement names and the
+way the policy was written (JSON string, list, scalar) are normalised, so a model cannot tell
+the source from the formatting.
+
+| System (test split, 295 policies) | Macro-F1 (95% CI) | Precision | Recall | PR-AUC | 5-fold CV |
+|---|---|---|---|---|---|
+| XGBoost trained on real policies | **0.775** (0.72-0.82) | 0.77 | 0.90 | 0.89 | 0.763 |
+| TF-IDF + LR trained on real policies | 0.766 (0.71-0.82) | 0.78 | 0.85 | 0.87 | 0.753 |
+| Expert rules (wildcard checks) | 0.753 (0.70-0.81) | 0.78 | 0.83 | 0.74 | 0.726 |
+| XGBoost trained on SYNTHETIC policies | 0.750 (0.70-0.80) | 0.76 | 0.88 | 0.74 | - |
+| Naive rules (flag any wildcard) | 0.705 (0.65-0.76) | 0.71 | 0.91 | 0.70 | 0.691 |
+| TF-IDF + LR trained on SYNTHETIC policies | 0.634 (0.58-0.69) | 0.76 | 0.54 | 0.71 | - |
+
+CodeBERT and the LoRA LLM on real data are produced by the Colab run (step 7 and 10).
+
+**What this shows**
+
+1. **Real data is much harder than the synthetic set** (0.63-0.78 instead of 0.95-0.99). The
+   label is a scanner's verdict with exceptions (for example `*` on actions that cannot be scoped
+   to a resource, or wildcards only in the last part of an ARN), not a planted flaw.
+2. **Learned models beat the rules, modestly.** Trained on real policies, XGBoost and TF-IDF reach
+   0.77 against 0.75 for the expert rules; the gap is clearer in cross-validation (0.763 vs 0.726)
+   and in PR-AUC (0.89 vs 0.74). The confidence intervals overlap on a test set of 295 policies.
+3. **Training on synthetic data transfers partly.** XGBoost trained only on synthetic policies
+   scores 0.750 on real ones (about the same as the rules); the synthetic TF-IDF model drops to 0.634.
+4. **Naive wildcard matching** is the weakest rule-based option (0.705), as on the synthetic data.
 
 ## What the results say
 
@@ -125,6 +193,10 @@ Measured on a T4: IAM CodeBERT 1.5 min, Terraform CodeBERT 27 min, LoRA 6.8 min 
 
 ## Limits
 
+- The real-policy label is a *scanner's* verdict about wildcards only, not a human audit and not a
+  judgement about every kind of misconfiguration. Models are scored on how well they reproduce it.
+- Real policies are biased towards simple files: flagged policies in multi-policy files are dropped
+  because the label cannot be attributed to one of them.
 - The IAM dataset is synthetic and template-based. High scores show a model learned the
   generator, not that it would catch real incidents.
 - About 13 misconfigured policies look identical to compliant ones, so 100% is unreachable.
@@ -148,17 +220,23 @@ cloudguard/
   iam_rules.py        11 expert checks + the naive baseline
   tf_data.py          Terraform CSV loading and label space
   tf_rules.py         36 Terraform checks mapped to tfsec rule IDs
+  hcl_value.py        small parser for HCL values (policies inside Terraform)
+  real_iam.py         harvest real IAM policies from Terraform, label them, split by shape
+  specs.py            which IAM dataset a run is about (synthetic or real)
+  seeds.py            per-seed results -> mean and spread
+  colab.py            helpers for the notebook (run a step, stop on failure, Drive)
   textmodel.py        TF-IDF + logistic regression, portable save format
   metrics.py          precision, recall, macro-F1, PR-AUC, bootstrap CI
   report.py           one result JSON per system
   train_classical.py  rules + XGBoost + TF-IDF + leakage test + cross-validation
-  train_encoder.py    CodeBERT fine-tuning (GPU)
-  train_lora.py       LoRA fine-tuning of a code LLM (GPU)
+  train_real.py       the same for real IAM policies, plus synthetic-to-real transfer
+  train_encoder.py    CodeBERT fine-tuning: seeds, Terraform windows, rare-flaw boost (GPU)
+  train_lora.py       LoRA fine-tuning of a code LLM: seeds, real data, zero-shot baseline (GPU)
   predict.py          inference used by the GUI
 app/streamlit_app.py  the GUI
 notebooks/            the Colab notebook, plus an executed copy of the run that made the results
 scripts/              bundle, import, challenge-set and notebook builders
-tests/                16 unit tests (python -m pytest tests -q)
+tests/                30 unit tests (python -m pytest tests -q)
 data/ood/             the hand-written challenge set
 results/              one JSON per system (read by the GUI)
 ```
@@ -172,8 +250,10 @@ results/              one JSON per system (read by the GUI)
    `self-service-credentials`: the rules raise a false alarm. This is the honest part.
 4. `Paste my own`, type `"Action": "*"` and watch the verdicts flip live.
 5. **Terraform scanner**: a gold sample, rule-by-rule table against the scanner's labels.
-6. **Results page**: headline, per-vulnerability heatmap, unseen styles, label leakage,
-   fine-tuning (before/after LoRA).
+6. **Real IAM scanner**: a policy written by a real engineer, the scanner's verdict, and
+   where the rules and models disagree with it.
+7. **Results page**: headline, per-vulnerability heatmap, unseen styles, label leakage,
+   fine-tuning (before/after LoRA), and the **Real data** tab (synthetic vs real, transfer).
 
 ## Data
 
