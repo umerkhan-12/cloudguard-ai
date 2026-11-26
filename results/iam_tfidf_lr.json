@@ -1204,7 +1204,7 @@
   }
  },
  "meta": {
-  "train_seconds": 0.4,
+  "train_seconds": 0.6,
   "vocabulary": 570
  },
  "ood_predictions": {

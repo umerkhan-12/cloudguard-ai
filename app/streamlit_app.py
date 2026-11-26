@@ -209,10 +209,13 @@ def page_overview() -> None:
     tf = systems("terraform")
     c = st.columns(4)
     if len(iam):
-        best = iam.sort_values("Macro-F1", ascending=False).iloc[0]
+        top = iam["Macro-F1"].max()
+        tied = iam[iam["Macro-F1"] >= top - 5e-4]
+        best = tied.iloc[0]
         rules = iam[iam["System"].str.startswith("Expert")]
         naive = iam[iam["System"].str.startswith("Naive")]
-        c[0].metric("Best IAM system (macro-F1)", f"{best['Macro-F1']:.3f}", best["System"],
+        c[0].metric("Top IAM score (macro-F1)", f"{best['Macro-F1']:.3f}",
+                    f"{len(tied)} systems tie" if len(tied) > 1 else best["System"],
                     delta_color="off", delta_arrow="off")
         if len(rules):
             c[1].metric("Expert rules (macro-F1)", f"{rules.iloc[0]['Macro-F1']:.3f}",
@@ -246,15 +249,21 @@ def page_overview() -> None:
 
     st.subheader("What is trained on this machine")
     avail = P.available()
+
+    def status(live: bool, key: str) -> str:
+        if live:
+            return "Ready (live)"
+        return "Results recorded (model file not on this PC)" if key in RES else "Train on Colab"
+
     rows = [
         ("IAM", "Expert rules", "Ready", "no training needed"),
         ("IAM", "XGBoost", "Ready" if avail["iam_xgboost"] else "Missing", "train_classical (seconds, CPU)"),
         ("IAM", "TF-IDF + logistic regression", "Ready" if avail["iam_tfidf"] else "Missing", "train_classical"),
-        ("IAM", "Fine-tuned CodeBERT", "Ready" if avail["iam_codebert"] else "Train on Colab", "Colab GPU notebook"),
-        ("IAM", "LoRA-tuned LLM", "Results recorded" if "iam_llm_lora" in RES else "Train on Colab", "Colab GPU notebook"),
+        ("IAM", "Fine-tuned CodeBERT", status(avail["iam_codebert"], "iam_codebert"), "Colab GPU notebook"),
+        ("IAM", "LoRA-tuned LLM", status(avail["iam_llm_lora"], "iam_llm_lora"), "Colab GPU notebook"),
         ("Terraform", "Lightweight rules", "Ready", "no training needed"),
         ("Terraform", "TF-IDF + logistic regression", "Ready" if avail["tf_tfidf"] else "Missing", "train_classical"),
-        ("Terraform", "Fine-tuned CodeBERT", "Ready" if avail["tf_codebert"] else "Train on Colab", "Colab GPU notebook"),
+        ("Terraform", "Fine-tuned CodeBERT", status(avail["tf_codebert"], "tf_codebert"), "Colab GPU notebook"),
     ]
     show_table(pd.DataFrame(rows, columns=["Input", "Detector", "Status", "How it is produced"]))
 
@@ -325,7 +334,7 @@ def page_iam() -> None:
                     p = (r.get("test_predictions") or {}).get(rec["profile_id"]) or \
                         (r.get("ood_predictions") or {}).get(rec["profile_id"])
                     if p and not (r["family"] == "neural" and "codebert" in scan):
-                        stored[r["system"]] = p
+                        stored[short(r["system"])] = p
         for name, p in stored.items():
             cards.append((name, p["verdict"], "recorded during Colab training"))
         cols = st.columns(min(4, len(cards)))
@@ -695,7 +704,8 @@ def page_results() -> None:
         st.markdown("**Test policies where at least one detector is wrong.** This is the most "
                     "useful table for discussing strengths and weaknesses.")
         test = {r["profile_id"]: r for r in iam_samples()["test"]}
-        cols = [r for r in iam_rows if r.get("test_predictions") and not r["system"].startswith("Naive")]
+        cols = [r for r in iam_rows if r.get("test_predictions")
+                and not r["system"].startswith("Naive") and r["key"] != "iam_llm_zeroshot"]
         rows = []
         for pid, rec in test.items():
             preds = {short(r["system"]): r["test_predictions"].get(pid, {}).get("verdict")

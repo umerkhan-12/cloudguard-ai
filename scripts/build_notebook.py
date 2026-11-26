@@ -27,17 +27,16 @@ against security rules.
 The only manual step is uploading `cloudguard_colab.zip` when cell 2 asks for it
 (create it on your PC with `python scripts/make_colab_bundle.py`).
 
-| Step | What runs | Rough time on a T4 |
+| Step | What runs | Time on a T4 |
 |---|---|---|
 | 3 | Download the public datasets | 1-2 min |
-| 4 | Rules + XGBoost + TF-IDF (CPU) | 5-10 min |
-| 5 | Fine-tune CodeBERT on IAM policies | 2-3 min |
-| 6 | Fine-tune CodeBERT on Terraform | 20-30 min |
-| 7 | LoRA fine-tune a code LLM (generative) | 10-15 min |
+| 4 | Rules + XGBoost + TF-IDF (CPU) | 5-10 min (estimate) |
+| 5 | Fine-tune CodeBERT on IAM policies | about 2 min (measured) |
+| 6 | Fine-tune CodeBERT on Terraform | about 27 min (measured) |
+| 7 | LoRA fine-tune a code LLM (generative) | about 7 min training + 2 min scoring per model (measured) |
 | 8-9 | Results table and download | 1 min |
 
-Times are estimates, not measurements. To go faster, lower `TF_TRAIN_ROWS` in step 6
-or switch `LLM` in step 7 to the 0.5B model.
+To go faster, lower `TF_TRAIN_ROWS` in step 6 or switch `LLM` in step 7 to the 0.5B model.
 """)
 
 md("""
@@ -125,6 +124,10 @@ md("""
 A small instruction LLM reads the policy and **generates** the audit as JSON.
 The same test policies are scored with the untouched model (zero-shot) and after
 LoRA fine-tuning, so the gain from fine-tuning is measured directly.
+
+You may see lines like `memory allocation failed with OOM` while it trains. They are warnings
+from the GPU memory allocator, which retries; training continues. Only a red traceback means
+a real failure.
 """)
 code("""
 LLM = "Qwen/Qwen2.5-Coder-1.5B-Instruct"      # faster: "Qwen/Qwen2.5-Coder-0.5B-Instruct"

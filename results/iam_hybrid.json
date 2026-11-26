@@ -23,11 +23,20 @@
     1.0
    ],
    "pr_auc": 0.9959595959595959,
-   "roc_auc": 0.9989212513484359,
+   "roc_auc": 0.9985976267529666,
    "pr_curve": {
     "precision": [
      0.30405405405405406,
+     0.6716417910447762,
+     0.703125,
      0.8181818181818182,
+     0.9361702127659575,
+     0.9777777777777777,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
      1.0,
      1.0,
      1.0,
@@ -44,13 +53,22 @@
     "recall": [
      1.0,
      1.0,
+     1.0,
+     1.0,
      0.9777777777777777,
+     0.9777777777777777,
+     0.9777777777777777,
+     0.9333333333333333,
      0.9111111111111111,
+     0.8888888888888888,
      0.8666666666666667,
-     0.8444444444444444,
-     0.7777777777777778,
+     0.8,
      0.7111111111111111,
-     0.5111111111111111,
+     0.6888888888888889,
+     0.5777777777777777,
+     0.4666666666666667,
+     0.4444444444444444,
+     0.4222222222222222,
      0.4,
      0.37777777777777777,
      0.35555555555555557,
@@ -77,17 +95,20 @@
     0.7205268490374873,
     0.949874686716792
    ],
-   "pr_auc": 0.9359634387351778,
-   "roc_auc": 0.9362499999999999,
+   "pr_auc": 0.9138328157349895,
+   "roc_auc": 0.90875,
    "pr_curve": {
     "precision": [
      0.5,
+     0.6785714285714286,
+     0.7307692307692307,
      0.7916666666666666,
-     0.8260869565217391,
-     0.8181818181818182,
+     0.782608695652174,
+     0.7727272727272727,
      0.8095238095238095,
-     0.85,
-     0.9375,
+     0.8333333333333334,
+     0.8235294117647058,
+     0.875,
      1.0,
      1.0,
      1.0,
@@ -97,12 +118,15 @@
      1.0,
      0.95,
      0.95,
+     0.95,
      0.9,
      0.85,
      0.85,
      0.75,
-     0.65,
-     0.3,
+     0.7,
+     0.7,
+     0.6,
+     0.4,
      0.2,
      0.0
     ]
@@ -190,12 +214,12 @@
  "test_predictions": {
   "be75dfdd-2e1b-47dd-beba-3890fc5f496f": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "fb7ed10c-f0ff-4c67-ab29-605accad7279": {
    "verdict": 1,
-   "score": 0.5779,
+   "score": 0.741,
    "tags": [
     "missing_encryption",
     "no_condition_constraints"
@@ -213,12 +237,12 @@
   },
   "2d4c44b5-a152-41de-971d-e968dacfd3e0": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "d17e8ee4-0155-4f19-bf41-ba6befb72e8f": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "541f65a9-e2c3-45d7-b903-dc9ffb54e859": {
@@ -231,56 +255,56 @@
   },
   "e63cdfb0-7f9c-4abf-b48a-e0ff4d908d3f": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "07c97362-0429-4df6-84db-5a748a9ae58c": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "461f3a73-b1ff-459e-9dc4-562a89d743d9": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1519,
    "tags": []
   },
   "1a764bc2-389a-4819-86ea-e94f96c19ffe": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.16,
    "tags": []
   },
   "b8102470-cba4-42f3-ad65-52a96fb75bd5": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "9765c3b4-e5f5-4c29-82cd-b8493193283a": {
    "verdict": 0,
-   "score": 0.3283,
+   "score": 0.1608,
    "tags": []
   },
   "0514ea82-d350-4475-94cf-2dd3710a36fe": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "0147fd16-31ca-476b-a44e-a5c38205e401": {
    "verdict": 1,
-   "score": 0.5779,
+   "score": 0.7264,
    "tags": [
     "missing_encryption"
    ]
   },
   "0fb8924b-eb71-4dae-8519-9d433298ea49": {
    "verdict": 1,
-   "score": 0.7257,
+   "score": 0.8965,
    "tags": [
     "wildcard_resource"
    ]
   },
   "df2d1c7b-8a44-4193-9549-668696b89ed8": {
    "verdict": 1,
-   "score": 0.6568,
+   "score": 0.7643,
    "tags": [
     "no_mfa_on_privileged",
     "no_condition_constraints"
@@ -295,7 +319,7 @@
   },
   "5e8006f1-bdfb-4db2-8764-e8a24e45f854": {
    "verdict": 1,
-   "score": 0.83,
+   "score": 0.9068,
    "tags": [
     "wildcard_resource",
     "cross_account_no_externalid",
@@ -304,32 +328,32 @@
   },
   "1db3ca52-677f-4380-b2b6-e42bf36b5058": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "1202816a-d9da-4e88-922c-d3f297832b43": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "9018b58b-c57d-4c45-ad28-d96741165cc2": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "7c12db94-18e1-4b38-9e29-9c96e2864d9b": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "04217c70-d0bb-4d75-b7e2-b5ace1d658d2": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "ed462f5f-f072-41a2-a3af-8e200578c20a": {
    "verdict": 1,
-   "score": 0.83,
+   "score": 0.9068,
    "tags": [
     "wildcard_resource",
     "passrole_wildcard"
@@ -337,32 +361,32 @@
   },
   "570da35e-9912-48da-b86d-96f57115f219": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "e196686d-e0a7-4e3b-91ba-fec53e2303fb": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "867f8bdd-38ca-4f54-b986-2dd6cd19a961": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "0d75834d-1e8c-489c-abe1-0aa64b9a9def": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.16,
    "tags": []
   },
   "d42dec9f-16af-4001-841f-0d086ab5734b": {
    "verdict": 0,
-   "score": 0.3283,
+   "score": 0.1608,
    "tags": []
   },
   "ba2b5164-394c-429d-980e-25bf68f49ccf": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "71122c9d-4f92-4428-9023-012b0ff5db6f": {
@@ -377,7 +401,7 @@
   },
   "5d20db6a-aff6-40d9-8890-0ce48dd8c188": {
    "verdict": 1,
-   "score": 0.83,
+   "score": 0.9073,
    "tags": [
     "wildcard_action",
     "wildcard_resource",
@@ -386,12 +410,12 @@
   },
   "2c4e0848-50b2-46a4-b145-125d5ae49ce0": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "5de5a653-66c9-44b3-af3c-991c757467d0": {
    "verdict": 1,
-   "score": 0.83,
+   "score": 0.8965,
    "tags": [
     "wildcard_resource",
     "notaction_allow"
@@ -399,39 +423,39 @@
   },
   "0cab2140-9e70-40cd-acd9-23fa38bf0a1d": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "77f05814-43b7-4ad9-8bc5-3cc790684289": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "a7953982-393a-4469-b300-ea81b85defdc": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "eda0b753-01b0-468a-9060-111f98637f7e": {
    "verdict": 1,
-   "score": 0.7257,
+   "score": 0.8965,
    "tags": [
     "wildcard_resource"
    ]
   },
   "2adf13a6-fac7-41e8-8026-149e44da1e75": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.16,
    "tags": []
   },
   "33e296e0-aebe-42b3-9409-5c249bf31039": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "9c6c7810-51f6-4795-8bc9-f448e0d8e7c1": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.16,
    "tags": []
   },
   "6ccd713b-9ca1-4ba8-a43c-f67898d5b8dc": {
@@ -446,12 +470,12 @@
   },
   "7a244708-4d7b-469b-8b6d-a68f29802dc8": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "d329ca54-1798-4355-b93d-aeadfd2a5261": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "38183eb4-b3fd-472d-b60e-e867f05a223e": {
@@ -464,22 +488,22 @@
   },
   "99f667b6-d37c-4e8d-82b2-a33690c534ce": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "a459a7c0-6eea-4161-83ed-4425c42f8f38": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "7db9d42f-abd0-44b2-b18c-a9685b727068": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "fd115fab-fe37-4e0f-90e3-ca5eded0819b": {
    "verdict": 1,
-   "score": 0.83,
+   "score": 0.9068,
    "tags": [
     "wildcard_resource",
     "no_mfa_on_privileged",
@@ -488,22 +512,22 @@
   },
   "b11e833b-ac27-4f21-a64c-80e621362656": {
    "verdict": 0,
-   "score": 0.3283,
+   "score": 0.1626,
    "tags": []
   },
   "76f8cf2d-3032-4741-bd2f-051d507f5a57": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "6adb9a3c-569c-4893-9425-ec97e2602cb2": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.16,
    "tags": []
   },
   "2ecf7509-7ca3-4191-92c4-1f9da1b3aa2d": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "1685d369-0ff5-46ed-b783-19cfffb2c5fb": {
@@ -536,7 +560,7 @@
   },
   "84830103-dd1d-4500-a445-6c6955c83936": {
    "verdict": 1,
-   "score": 0.83,
+   "score": 0.9087,
    "tags": [
     "wildcard_action",
     "missing_encryption"
@@ -544,22 +568,22 @@
   },
   "dbd3be6c-68ac-42f0-a42b-90b2ece77ec8": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "c8e0afae-f1a2-4a8d-8dba-4eb993c236e2": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "a9d478b8-4fd7-4259-a26b-800744c4c712": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.16,
    "tags": []
   },
   "730bc4ec-610a-4285-a3e6-a0eee1a7ae06": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "6da7e29c-f5ee-4be0-bbc4-c842672da0e1": {
@@ -571,42 +595,42 @@
   },
   "465e7aaf-226d-4cb2-93fc-19a5cc46a4d9": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "7c890244-a37c-4e15-a9b0-36dc2031e0ca": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "811c86a2-c8d1-4b3e-a743-ce632c638144": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "7bdc4844-1039-46cd-aa9e-3ad4739fda52": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "2b920741-1967-4331-ac21-281ad9c3bfcb": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "f34d631b-aa19-41e3-ac6c-07c5896f08d9": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "ca6e6069-1599-410f-b241-b05a10e22e8a": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "988a4ac4-0160-4ffa-bd52-f529095a4c36": {
    "verdict": 0,
-   "score": 0.3283,
+   "score": 0.1608,
    "tags": []
   },
   "16020616-b7ae-475d-9cd1-399286b398e7": {
@@ -620,17 +644,17 @@
   },
   "f2d90005-04ae-40d6-8915-1f786028124f": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.16,
    "tags": []
   },
   "1eab0fb5-557f-49a9-a994-4be5fe57e4b6": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "67ccf644-862c-4482-b822-0ec16f499465": {
    "verdict": 1,
-   "score": 0.7257,
+   "score": 0.9071,
    "tags": [
     "wildcard_resource",
     "missing_encryption"
@@ -638,7 +662,7 @@
   },
   "d7b1f666-07da-4feb-97d4-4afc6326b001": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "bd65291c-f084-4a44-9095-608e0329942d": {
@@ -652,12 +676,12 @@
   },
   "7800b833-fdaf-499e-9039-826ca51e97da": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "26027b2e-0cd2-4ecd-83ed-48598aebbbba": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "f998ed37-afc7-4ce8-95e1-d2e9e0d85bee": {
@@ -669,12 +693,12 @@
   },
   "732807cd-3934-4d5b-97e3-7474ee7b3d3a": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "4722f93e-c099-44a4-8767-ba47c470ebf6": {
    "verdict": 1,
-   "score": 0.7174,
+   "score": 0.9055,
    "tags": [
     "missing_encryption",
     "no_mfa_on_privileged",
@@ -683,27 +707,27 @@
   },
   "6375d1a3-b7f1-4943-8bba-bdba8f3eb764": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "010abc70-5b2a-4125-b77e-a53e300c4761": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.16,
    "tags": []
   },
   "99a4f5f1-9032-4d91-8835-2b50ce08f41e": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "7d8d4eaa-bc87-45c3-9494-f9ccd09624db": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1519,
    "tags": []
   },
   "ffebd5e0-a24d-485c-9daa-2b9c7afc9576": {
    "verdict": 1,
-   "score": 0.86,
+   "score": 0.9071,
    "tags": [
     "wildcard_resource",
     "notaction_allow"
@@ -711,7 +735,7 @@
   },
   "52a95ee4-d462-4bdc-8209-a56209771f51": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "e367d800-0983-4481-a3cf-8cce91d0a3ab": {
@@ -725,12 +749,12 @@
   },
   "7410c8fb-a66d-4bf6-a75c-f526f7ecd061": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "837bb7dc-7f85-401c-a8d4-0dd4d75b09f7": {
    "verdict": 1,
-   "score": 0.83,
+   "score": 0.9108,
    "tags": [
     "wildcard_action",
     "missing_encryption"
@@ -738,24 +762,24 @@
   },
   "352e1416-5fce-4bbc-9d74-e39953beb48e": {
    "verdict": 0,
-   "score": 0.3283,
+   "score": 0.1608,
    "tags": [
     "no_condition_constraints"
    ]
   },
   "bd231982-5548-49ec-88e2-3f0e5d115952": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "e1ab478b-de22-40bd-994f-32e194b319f1": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "a608ae74-bdb7-4eb0-aad8-78ca9ba31ce2": {
    "verdict": 1,
-   "score": 0.89,
+   "score": 0.9071,
    "tags": [
     "wildcard_resource",
     "passrole_wildcard",
@@ -764,7 +788,7 @@
   },
   "5c245f9b-413d-4645-84d7-ed0b0e887238": {
    "verdict": 1,
-   "score": 0.83,
+   "score": 0.9071,
    "tags": [
     "wildcard_resource",
     "passrole_wildcard"
@@ -772,32 +796,32 @@
   },
   "e160eb16-d58f-475a-a2dc-bb8330114a29": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "c9dfefa2-3c58-43b4-98eb-14b31f60de7f": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "d31c4de1-daf5-4e02-937e-caacc9986b3f": {
    "verdict": 0,
-   "score": 0.3283,
+   "score": 0.1608,
    "tags": []
   },
   "ff950f3e-85b4-42d8-8ecf-8c34037d0631": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "f358a10b-269f-4b81-97b9-506c25e3b3ed": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "a4d6dcc9-5201-4a68-8668-e69b539f293c": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "c339daa1-7dac-44a3-b041-a3e4518e4726": {
@@ -811,22 +835,22 @@
   },
   "6e242206-718e-444d-9434-329dc3b36970": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "cd364e29-176c-46e7-846c-d3c8614b38ab": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "d916f38b-d3db-491b-a4dc-0ef00c219ed1": {
    "verdict": 0,
-   "score": 0.3283,
+   "score": 0.1608,
    "tags": []
   },
   "cabfc946-967d-4f2f-adeb-deaaebf4059c": {
    "verdict": 1,
-   "score": 0.86,
+   "score": 0.9071,
    "tags": [
     "wildcard_action",
     "wildcard_resource",
@@ -835,12 +859,12 @@
   },
   "4d51b168-7ba7-48de-b567-1ca825689ba0": {
    "verdict": 0,
-   "score": 0.3283,
+   "score": 0.1608,
    "tags": []
   },
   "3d114058-3153-4934-9e0e-6909136f7fd3": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "c4192c0c-335e-4ab9-bb71-ebff901f6a0b": {
@@ -855,57 +879,57 @@
   },
   "b68049e1-d60d-4ca7-8cdb-88474c2d0a25": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "b2245455-156b-45f7-a886-5a02c1ee9993": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "e3c8ae49-47a3-46c2-9deb-43a857c99992": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "c8a622b3-f29a-4982-894d-0bb5e7fded42": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "0998b09e-919d-41b7-b758-c89fdcc2151f": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "151f7695-183e-40cf-8dcd-4deb830e11b4": {
    "verdict": 0,
-   "score": 0.3283,
+   "score": 0.1608,
    "tags": []
   },
   "f66a70f5-ed82-4e03-94f3-a0a2db7b601b": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "986a51b7-6b79-4649-833d-9aac993cff4e": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "f2936361-a98e-44c0-b9d0-d35b00b44fad": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "94e80f67-fdf7-4bba-ad3c-243c6ff49d44": {
    "verdict": 0,
-   "score": 0.3283,
+   "score": 0.1712,
    "tags": []
   },
   "70ce47e2-407a-4140-8c0c-b8f88b678072": {
    "verdict": 1,
-   "score": 0.86,
+   "score": 0.9068,
    "tags": [
     "wildcard_resource",
     "no_mfa_on_privileged",
@@ -914,12 +938,12 @@
   },
   "12e828c2-7cb7-4272-889d-1c1619fa388a": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1519,
    "tags": []
   },
   "91356095-a32d-4880-b70e-f10a8dfc2429": {
    "verdict": 1,
-   "score": 0.83,
+   "score": 0.8965,
    "tags": [
     "wildcard_resource",
     "notaction_allow"
@@ -936,17 +960,17 @@
   },
   "0de3aca2-6f56-44c9-97b2-495c7d1402f3": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "3e6cbc01-7ff0-4cdd-bd45-b2552fee1932": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "f1fc28e0-165a-4dca-9295-a30ee714dffb": {
    "verdict": 1,
-   "score": 0.86,
+   "score": 0.9068,
    "tags": [
     "wildcard_resource",
     "passrole_wildcard",
@@ -965,24 +989,24 @@
   },
   "46ee7bd1-f553-4ec7-b862-812122a7f77c": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.16,
    "tags": []
   },
   "236f61f0-e3b5-42ff-8f09-7220f1bc92b2": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "ff445c08-49e6-462c-bdba-f392b6665cab": {
    "verdict": 1,
-   "score": 0.6568,
+   "score": 0.762,
    "tags": [
     "no_mfa_on_privileged"
    ]
   },
   "53c47b57-8369-4091-b2b2-aab6ddb171b3": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "47c50838-2404-4b6a-b473-fbea738229df": {
@@ -994,12 +1018,12 @@
   },
   "a98f2628-2660-43b9-813f-b869b631b4ba": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "bd82453a-f737-4ef7-bf95-beff9466f62c": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "ea7464c3-1baf-4a65-aa95-1a175e60e44e": {
@@ -1013,27 +1037,27 @@
   },
   "bb374d29-1454-4a8a-8554-92c9de51b946": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "dcc89fe3-8f1a-48e3-af38-1f64a5dfa4f3": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "fefce081-bcc9-4c3a-8af6-2ddfce196440": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "a9911f49-1e0e-4499-96be-1b2997c8de36": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "d9859012-2d81-44ae-83b5-b40f4250bf8a": {
    "verdict": 1,
-   "score": 0.86,
+   "score": 0.9071,
    "tags": [
     "wildcard_resource",
     "privilege_escalation",
@@ -1042,44 +1066,44 @@
   },
   "4f55640a-8b45-4d73-86a1-8ed32f33f4bb": {
    "verdict": 0,
-   "score": 0.3283,
+   "score": 0.1626,
    "tags": []
   },
   "65a91e83-f077-4720-8254-7e94c8607f68": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "a2c24d8f-f0e9-4bc3-967d-bd4362853e64": {
    "verdict": 1,
-   "score": 0.5779,
+   "score": 0.7264,
    "tags": [
     "missing_encryption"
    ]
   },
   "bdec8586-412f-4515-9ab1-542e898085b5": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "9194cb17-588a-4a97-b349-0b24865fd0fb": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "8e896c51-c453-4a24-ab01-4fb4e76a9eb2": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "d3749ef6-fb8d-45be-ab87-18dc1269800a": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   },
   "7f749755-25be-4a44-88ac-7cc649d9cf69": {
    "verdict": 0,
-   "score": 0.3151,
+   "score": 0.1502,
    "tags": []
   }
  },

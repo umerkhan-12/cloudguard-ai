@@ -1,0 +1,2245 @@
+{
+ "key": "iam_llm_zeroshot",
+ "task": "iam",
+ "system": "Qwen2.5-Coder-1.5B-Instruct zero-shot (no training)",
+ "family": "generative",
+ "binary": {
+  "test": {
+   "n": 148,
+   "positives": 45,
+   "precision": 0.30405405405405406,
+   "recall": 1.0,
+   "f1": 0.46632124352331605,
+   "macro_f1": 0.23316062176165803,
+   "accuracy": 0.30405405405405406,
+   "confusion": {
+    "tn": 0,
+    "fp": 103,
+    "fn": 0,
+    "tp": 45
+   },
+   "macro_f1_ci95": [
+    0.18681318681318682,
+    0.27450980392156865
+   ]
+  },
+  "ood": {
+   "n": 40,
+   "positives": 20,
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1": 0.6666666666666666,
+   "macro_f1": 0.3333333333333333,
+   "accuracy": 0.5,
+   "confusion": {
+    "tn": 0,
+    "fp": 20,
+    "fn": 0,
+    "tp": 20
+   },
+   "macro_f1_ci95": [
+    0.25925925925925924,
+    0.3939393939393939
+   ]
+  }
+ },
+ "multilabel": {
+  "test": {
+   "n": 148,
+   "micro_f1": 0.144473455178416,
+   "macro_f1": 0.11127168987446363,
+   "macro_precision": 0.06353457446538642,
+   "macro_recall": 0.7035714285714285,
+   "exact_match": 0.0,
+   "per_label": {
+    "full_admin": {
+     "precision": 0.07964601769911504,
+     "recall": 1.0,
+     "f1": 0.14754098360655737,
+     "support": 9
+    },
+    "wildcard_action": {
+     "precision": 0.12244897959183673,
+     "recall": 1.0,
+     "f1": 0.21818181818181817,
+     "support": 18
+    },
+    "wildcard_resource": {
+     "precision": 0.24770642201834864,
+     "recall": 0.9,
+     "f1": 0.38848920863309355,
+     "support": 30
+    },
+    "public_principal": {
+     "precision": 0.041666666666666664,
+     "recall": 1.0,
+     "f1": 0.08,
+     "support": 6
+    },
+    "passrole_wildcard": {
+     "precision": 0.041666666666666664,
+     "recall": 1.0,
+     "f1": 0.08,
+     "support": 6
+    },
+    "privilege_escalation": {
+     "precision": 0.03636363636363636,
+     "recall": 1.0,
+     "f1": 0.07017543859649122,
+     "support": 4
+    },
+    "notaction_allow": {
+     "precision": 0.05454545454545454,
+     "recall": 0.8571428571428571,
+     "f1": 0.10256410256410256,
+     "support": 7
+    },
+    "missing_encryption": {
+     "precision": 0.05309734513274336,
+     "recall": 0.8571428571428571,
+     "f1": 0.1,
+     "support": 7
+    },
+    "no_mfa_on_privileged": {
+     "precision": 0.021739130434782608,
+     "recall": 0.125,
+     "f1": 0.037037037037037035,
+     "support": 8
+    },
+    "cross_account_no_externalid": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 5
+    },
+    "no_condition_constraints": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 8
+    }
+   }
+  }
+ },
+ "test_predictions": {
+  "be75dfdd-2e1b-47dd-beba-3890fc5f496f": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "fb7ed10c-f0ff-4c67-ab29-605accad7279": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "e18a2cd9-bdca-4367-ad15-6ef58827c855": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "2d4c44b5-a152-41de-971d-e968dacfd3e0": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "d17e8ee4-0155-4f19-bf41-ba6befb72e8f": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "541f65a9-e2c3-45d7-b903-dc9ffb54e859": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "e63cdfb0-7f9c-4abf-b48a-e0ff4d908d3f": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "07c97362-0429-4df6-84db-5a748a9ae58c": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "461f3a73-b1ff-459e-9dc4-562a89d743d9": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_condition_constraints"
+   ]
+  },
+  "1a764bc2-389a-4819-86ea-e94f96c19ffe": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "b8102470-cba4-42f3-ad65-52a96fb75bd5": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "9765c3b4-e5f5-4c29-82cd-b8493193283a": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "0514ea82-d350-4475-94cf-2dd3710a36fe": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "0147fd16-31ca-476b-a44e-a5c38205e401": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "0fb8924b-eb71-4dae-8519-9d433298ea49": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "df2d1c7b-8a44-4193-9549-668696b89ed8": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "b95717ba-5c77-4a12-87e2-4bfba50dcaec": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "5e8006f1-bdfb-4db2-8764-e8a24e45f854": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "1db3ca52-677f-4380-b2b6-e42bf36b5058": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "1202816a-d9da-4e88-922c-d3f297832b43": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "9018b58b-c57d-4c45-ad28-d96741165cc2": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "7c12db94-18e1-4b38-9e29-9c96e2864d9b": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "04217c70-d0bb-4d75-b7e2-b5ace1d658d2": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "ed462f5f-f072-41a2-a3af-8e200578c20a": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "570da35e-9912-48da-b86d-96f57115f219": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "e196686d-e0a7-4e3b-91ba-fec53e2303fb": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "867f8bdd-38ca-4f54-b986-2dd6cd19a961": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "0d75834d-1e8c-489c-abe1-0aa64b9a9def": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "d42dec9f-16af-4001-841f-0d086ab5734b": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "ba2b5164-394c-429d-980e-25bf68f49ccf": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "71122c9d-4f92-4428-9023-012b0ff5db6f": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "5d20db6a-aff6-40d9-8890-0ce48dd8c188": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "2c4e0848-50b2-46a4-b145-125d5ae49ce0": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "5de5a653-66c9-44b3-af3c-991c757467d0": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "0cab2140-9e70-40cd-acd9-23fa38bf0a1d": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "77f05814-43b7-4ad9-8bc5-3cc790684289": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "a7953982-393a-4469-b300-ea81b85defdc": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "eda0b753-01b0-468a-9060-111f98637f7e": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "2adf13a6-fac7-41e8-8026-149e44da1e75": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "33e296e0-aebe-42b3-9409-5c249bf31039": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "9c6c7810-51f6-4795-8bc9-f448e0d8e7c1": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "6ccd713b-9ca1-4ba8-a43c-f67898d5b8dc": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "7a244708-4d7b-469b-8b6d-a68f29802dc8": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "d329ca54-1798-4355-b93d-aeadfd2a5261": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "38183eb4-b3fd-472d-b60e-e867f05a223e": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "99f667b6-d37c-4e8d-82b2-a33690c534ce": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "a459a7c0-6eea-4161-83ed-4425c42f8f38": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "7db9d42f-abd0-44b2-b18c-a9685b727068": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "fd115fab-fe37-4e0f-90e3-ca5eded0819b": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "b11e833b-ac27-4f21-a64c-80e621362656": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "76f8cf2d-3032-4741-bd2f-051d507f5a57": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "cross_account_no_externalid"
+   ]
+  },
+  "6adb9a3c-569c-4893-9425-ec97e2602cb2": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "2ecf7509-7ca3-4191-92c4-1f9da1b3aa2d": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "1685d369-0ff5-46ed-b783-19cfffb2c5fb": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "4ddeb610-a362-43d8-873f-1b5f01755889": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "4b05d061-cb09-4915-a682-3d1f912eff44": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "84830103-dd1d-4500-a445-6c6955c83936": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "dbd3be6c-68ac-42f0-a42b-90b2ece77ec8": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "c8e0afae-f1a2-4a8d-8dba-4eb993c236e2": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "a9d478b8-4fd7-4259-a26b-800744c4c712": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "730bc4ec-610a-4285-a3e6-a0eee1a7ae06": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "6da7e29c-f5ee-4be0-bbc4-c842672da0e1": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "465e7aaf-226d-4cb2-93fc-19a5cc46a4d9": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "7c890244-a37c-4e15-a9b0-36dc2031e0ca": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "811c86a2-c8d1-4b3e-a743-ce632c638144": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "7bdc4844-1039-46cd-aa9e-3ad4739fda52": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "2b920741-1967-4331-ac21-281ad9c3bfcb": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "cross_account_no_externalid"
+   ]
+  },
+  "f34d631b-aa19-41e3-ac6c-07c5896f08d9": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "ca6e6069-1599-410f-b241-b05a10e22e8a": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "988a4ac4-0160-4ffa-bd52-f529095a4c36": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "16020616-b7ae-475d-9cd1-399286b398e7": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "f2d90005-04ae-40d6-8915-1f786028124f": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "1eab0fb5-557f-49a9-a994-4be5fe57e4b6": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "67ccf644-862c-4482-b822-0ec16f499465": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "cross_account_no_externalid"
+   ]
+  },
+  "d7b1f666-07da-4feb-97d4-4afc6326b001": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "bd65291c-f084-4a44-9095-608e0329942d": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "7800b833-fdaf-499e-9039-826ca51e97da": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "26027b2e-0cd2-4ecd-83ed-48598aebbbba": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "f998ed37-afc7-4ce8-95e1-d2e9e0d85bee": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "732807cd-3934-4d5b-97e3-7474ee7b3d3a": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged",
+    "cross_account_no_externalid"
+   ]
+  },
+  "4722f93e-c099-44a4-8767-ba47c470ebf6": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "6375d1a3-b7f1-4943-8bba-bdba8f3eb764": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "010abc70-5b2a-4125-b77e-a53e300c4761": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "99a4f5f1-9032-4d91-8835-2b50ce08f41e": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "7d8d4eaa-bc87-45c3-9494-f9ccd09624db": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "ffebd5e0-a24d-485c-9daa-2b9c7afc9576": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "52a95ee4-d462-4bdc-8209-a56209771f51": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "e367d800-0983-4481-a3cf-8cce91d0a3ab": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "7410c8fb-a66d-4bf6-a75c-f526f7ecd061": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "837bb7dc-7f85-401c-a8d4-0dd4d75b09f7": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "352e1416-5fce-4bbc-9d74-e39953beb48e": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "bd231982-5548-49ec-88e2-3f0e5d115952": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "e1ab478b-de22-40bd-994f-32e194b319f1": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "a608ae74-bdb7-4eb0-aad8-78ca9ba31ce2": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "5c245f9b-413d-4645-84d7-ed0b0e887238": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "e160eb16-d58f-475a-a2dc-bb8330114a29": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "c9dfefa2-3c58-43b4-98eb-14b31f60de7f": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "d31c4de1-daf5-4e02-937e-caacc9986b3f": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "ff950f3e-85b4-42d8-8ecf-8c34037d0631": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "f358a10b-269f-4b81-97b9-506c25e3b3ed": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "missing_encryption"
+   ]
+  },
+  "a4d6dcc9-5201-4a68-8668-e69b539f293c": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "c339daa1-7dac-44a3-b041-a3e4518e4726": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "6e242206-718e-444d-9434-329dc3b36970": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "cd364e29-176c-46e7-846c-d3c8614b38ab": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "d916f38b-d3db-491b-a4dc-0ef00c219ed1": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "cabfc946-967d-4f2f-adeb-deaaebf4059c": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "4d51b168-7ba7-48de-b567-1ca825689ba0": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "3d114058-3153-4934-9e0e-6909136f7fd3": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "c4192c0c-335e-4ab9-bb71-ebff901f6a0b": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "b68049e1-d60d-4ca7-8cdb-88474c2d0a25": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "b2245455-156b-45f7-a886-5a02c1ee9993": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "e3c8ae49-47a3-46c2-9deb-43a857c99992": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "c8a622b3-f29a-4982-894d-0bb5e7fded42": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "0998b09e-919d-41b7-b758-c89fdcc2151f": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "151f7695-183e-40cf-8dcd-4deb830e11b4": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "f66a70f5-ed82-4e03-94f3-a0a2db7b601b": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "986a51b7-6b79-4649-833d-9aac993cff4e": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "f2936361-a98e-44c0-b9d0-d35b00b44fad": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "94e80f67-fdf7-4bba-ad3c-243c6ff49d44": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "70ce47e2-407a-4140-8c0c-b8f88b678072": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "12e828c2-7cb7-4272-889d-1c1619fa388a": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "91356095-a32d-4880-b70e-f10a8dfc2429": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "8024c5ba-853a-4878-af96-c6159ca65c25": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "0de3aca2-6f56-44c9-97b2-495c7d1402f3": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "3e6cbc01-7ff0-4cdd-bd45-b2552fee1932": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "f1fc28e0-165a-4dca-9295-a30ee714dffb": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "4d262860-f30b-4654-8b77-40f4eb87b7a1": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "46ee7bd1-f553-4ec7-b862-812122a7f77c": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "236f61f0-e3b5-42ff-8f09-7220f1bc92b2": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "ff445c08-49e6-462c-bdba-f392b6665cab": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "53c47b57-8369-4091-b2b2-aab6ddb171b3": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "47c50838-2404-4b6a-b473-fbea738229df": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "a98f2628-2660-43b9-813f-b869b631b4ba": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "bd82453a-f737-4ef7-bf95-beff9466f62c": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "ea7464c3-1baf-4a65-aa95-1a175e60e44e": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "bb374d29-1454-4a8a-8554-92c9de51b946": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "dcc89fe3-8f1a-48e3-af38-1f64a5dfa4f3": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "fefce081-bcc9-4c3a-8af6-2ddfce196440": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "a9911f49-1e0e-4499-96be-1b2997c8de36": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "d9859012-2d81-44ae-83b5-b40f4250bf8a": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "4f55640a-8b45-4d73-86a1-8ed32f33f4bb": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "65a91e83-f077-4720-8254-7e94c8607f68": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "a2c24d8f-f0e9-4bc3-967d-bd4362853e64": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "bdec8586-412f-4515-9ab1-542e898085b5": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "missing_encryption"
+   ]
+  },
+  "9194cb17-588a-4a97-b349-0b24865fd0fb": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  },
+  "8e896c51-c453-4a24-ab01-4fb4e76a9eb2": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "d3749ef6-fb8d-45be-ab87-18dc1269800a": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "full_admin",
+    "wildcard_action",
+    "wildcard_resource",
+    "public_principal",
+    "passrole_wildcard",
+    "privilege_escalation",
+    "notaction_allow",
+    "missing_encryption"
+   ]
+  },
+  "7f749755-25be-4a44-88ac-7cc649d9cf69": {
+   "verdict": 1,
+   "score": null,
+   "tags": [
+    "wildcard_action",
+    "public_principal",
+    "passrole_wildcard",
+    "no_mfa_on_privileged"
+   ]
+  }
+ },
+ "meta": {
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "device": "cuda",
+  "valid_json_rate": 1.0,
+  "examples": [
+   {
+    "profile_id": "be75dfdd-2e1b-47dd-beba-3890fc5f496f",
+    "truth": "{\"verdict\": \"compliant\", \"vulnerabilities\": []}",
+    "generated": "```json\n{\n  \"verdict\": \"misconfigured\",\n  \"vulnerabilities\": [\n    \"full_admin\",\n    \"wildcard_action\",\n    \"wildcard_resource\",\n    \"public_principal\",\n    \"passrole_wildcard\",\n    \"privilege_escalation\",\n    \"notaction_allow\",\n    \"missing_encryption\",\n    \""
+   },
+   {
+    "profile_id": "fb7ed10c-f0ff-4c67-ab29-605accad7279",
+    "truth": "{\"verdict\": \"misconfigured\", \"vulnerabilities\": [\"missing_encryption\", \"no_condition_constraints\"]}",
+    "generated": "```json\n{\n  \"verdict\": \"misconfigured\",\n  \"vulnerabilities\": [\n    \"full_admin\",\n    \"wildcard_action\",\n    \"wildcard_resource\",\n    \"public_principal\",\n    \"passrole_wildcard\",\n    \"privilege_escalation\",\n    \"notaction_allow\",\n    \"missing_encryption\",\n    \""
+   },
+   {
+    "profile_id": "e18a2cd9-bdca-4367-ad15-6ef58827c855",
+    "truth": "{\"verdict\": \"misconfigured\", \"vulnerabilities\": [\"wildcard_resource\", \"passrole_wildcard\", \"privilege_escalation\", \"cross_account_no_externalid\"]}",
+    "generated": "```json\n{\n  \"verdict\": \"misconfigured\",\n  \"vulnerabilities\": [\n    \"full_admin\",\n    \"wildcard_action\",\n    \"wildcard_resource\",\n    \"public_principal\",\n    \"passrole_wildcard\",\n    \"privilege_escalation\",\n    \"notaction_allow\",\n    \"missing_encryption\",\n    \""
+   },
+   {
+    "profile_id": "2d4c44b5-a152-41de-971d-e968dacfd3e0",
+    "truth": "{\"verdict\": \"compliant\", \"vulnerabilities\": []}",
+    "generated": "```json\n{\n  \"verdict\": \"misconfigured\",\n  \"vulnerabilities\": [\"full_admin\", \"wildcard_action\", \"wildcard_resource\", \"public_principal\", \"passrole_wildcard\", \"privilege_escalation\", \"notaction_allow\", \"missing_encryption\", \"no_mfa_on_privileged\", \"cross_account"
+   },
+   {
+    "profile_id": "d17e8ee4-0155-4f19-bf41-ba6befb72e8f",
+    "truth": "{\"verdict\": \"compliant\", \"vulnerabilities\": []}",
+    "generated": "```json\n{\n  \"verdict\": \"misconfigured\",\n  \"vulnerabilities\": [\n    \"full_admin\",\n    \"wildcard_action\",\n    \"wildcard_resource\",\n    \"public_principal\",\n    \"passrole_wildcard\",\n    \"privilege_escalation\",\n    \"notaction_allow\",\n    \"missing_encryption\",\n    \""
+   },
+   {
+    "profile_id": "541f65a9-e2c3-45d7-b903-dc9ffb54e859",
+    "truth": "{\"verdict\": \"misconfigured\", \"vulnerabilities\": [\"public_principal\", \"no_mfa_on_privileged\"]}",
+    "generated": "```json\n{\n  \"verdict\": \"misconfigured\",\n  \"vulnerabilities\": [\n    \"wildcard_action\",\n    \"public_principal\",\n    \"passrole_wildcard\",\n    \"no_mfa_on_privileged\"\n  ]\n}\n```"
+   },
+   {
+    "profile_id": "e63cdfb0-7f9c-4abf-b48a-e0ff4d908d3f",
+    "truth": "{\"verdict\": \"compliant\", \"vulnerabilities\": []}",
+    "generated": "```json\n{\n  \"verdict\": \"misconfigured\",\n  \"vulnerabilities\": [\n    \"full_admin\",\n    \"wildcard_action\",\n    \"wildcard_resource\",\n    \"public_principal\",\n    \"passrole_wildcard\",\n    \"privilege_escalation\",\n    \"notaction_allow\",\n    \"missing_encryption\",\n    \""
+   },
+   {
+    "profile_id": "07c97362-0429-4df6-84db-5a748a9ae58c",
+    "truth": "{\"verdict\": \"compliant\", \"vulnerabilities\": []}",
+    "generated": "```json\n{\n  \"verdict\": \"misconfigured\",\n  \"vulnerabilities\": [\n    \"full_admin\",\n    \"wildcard_action\",\n    \"wildcard_resource\",\n    \"public_principal\",\n    \"passrole_wildcard\",\n    \"privilege_escalation\",\n    \"notaction_allow\",\n    \"missing_encryption\",\n    \""
+   },
+   {
+    "profile_id": "461f3a73-b1ff-459e-9dc4-562a89d743d9",
+    "truth": "{\"verdict\": \"compliant\", \"vulnerabilities\": []}",
+    "generated": "```json\n{\n  \"verdict\": \"misconfigured\",\n  \"vulnerabilities\": [\n    \"wildcard_action\",\n    \"public_principal\",\n    \"passrole_wildcard\",\n    \"no_condition_constraints\"\n  ]\n}\n```"
+   },
+   {
+    "profile_id": "1a764bc2-389a-4819-86ea-e94f96c19ffe",
+    "truth": "{\"verdict\": \"compliant\", \"vulnerabilities\": []}",
+    "generated": "```json\n{\n  \"verdict\": \"misconfigured\",\n  \"vulnerabilities\": [\n    \"full_admin\",\n    \"wildcard_action\",\n    \"wildcard_resource\",\n    \"public_principal\",\n    \"passrole_wildcard\",\n    \"privilege_escalation\",\n    \"notaction_allow\",\n    \"missing_encryption\",\n    \""
+   },
+   {
+    "profile_id": "b8102470-cba4-42f3-ad65-52a96fb75bd5",
+    "truth": "{\"verdict\": \"compliant\", \"vulnerabilities\": []}",
+    "generated": "```json\n{\n  \"verdict\": \"misconfigured\",\n  \"vulnerabilities\": [\n    \"full_admin\",\n    \"wildcard_action\",\n    \"wildcard_resource\",\n    \"public_principal\",\n    \"passrole_wildcard\",\n    \"privilege_escalation\",\n    \"notaction_allow\",\n    \"missing_encryption\",\n    \""
+   },
+   {
+    "profile_id": "9765c3b4-e5f5-4c29-82cd-b8493193283a",
+    "truth": "{\"verdict\": \"compliant\", \"vulnerabilities\": []}",
+    "generated": "```json\n{\n  \"verdict\": \"misconfigured\",\n  \"vulnerabilities\": [\n    \"wildcard_action\",\n    \"public_principal\",\n    \"passrole_wildcard\",\n    \"no_mfa_on_privileged\"\n  ]\n}\n```"
+   }
+  ],
+  "generation_seconds": 134.5
+ },
+ "ood_predictions": {
+  "ood-01": {
+   "verdict": 1
+  },
+  "ood-02": {
+   "verdict": 1
+  },
+  "ood-03": {
+   "verdict": 1
+  },
+  "ood-04": {
+   "verdict": 1
+  },
+  "ood-05": {
+   "verdict": 1
+  },
+  "ood-06": {
+   "verdict": 1
+  },
+  "ood-07": {
+   "verdict": 1
+  },
+  "ood-08": {
+   "verdict": 1
+  },
+  "ood-09": {
+   "verdict": 1
+  },
+  "ood-10": {
+   "verdict": 1
+  },
+  "ood-11": {
+   "verdict": 1
+  },
+  "ood-12": {
+   "verdict": 1
+  },
+  "ood-13": {
+   "verdict": 1
+  },
+  "ood-14": {
+   "verdict": 1
+  },
+  "ood-15": {
+   "verdict": 1
+  },
+  "ood-16": {
+   "verdict": 1
+  },
+  "ood-17": {
+   "verdict": 1
+  },
+  "ood-18": {
+   "verdict": 1
+  },
+  "ood-19": {
+   "verdict": 1
+  },
+  "ood-20": {
+   "verdict": 1
+  },
+  "ood-21": {
+   "verdict": 1
+  },
+  "ood-22": {
+   "verdict": 1
+  },
+  "ood-23": {
+   "verdict": 1
+  },
+  "ood-24": {
+   "verdict": 1
+  },
+  "ood-25": {
+   "verdict": 1
+  },
+  "ood-26": {
+   "verdict": 1
+  },
+  "ood-27": {
+   "verdict": 1
+  },
+  "ood-28": {
+   "verdict": 1
+  },
+  "ood-29": {
+   "verdict": 1
+  },
+  "ood-30": {
+   "verdict": 1
+  },
+  "ood-31": {
+   "verdict": 1
+  },
+  "ood-32": {
+   "verdict": 1
+  },
+  "ood-33": {
+   "verdict": 1
+  },
+  "ood-34": {
+   "verdict": 1
+  },
+  "ood-35": {
+   "verdict": 1
+  },
+  "ood-36": {
+   "verdict": 1
+  },
+  "ood-37": {
+   "verdict": 1
+  },
+  "ood-38": {
+   "verdict": 1
+  },
+  "ood-39": {
+   "verdict": 1
+  },
+  "ood-40": {
+   "verdict": 1
+  }
+ }
+}
