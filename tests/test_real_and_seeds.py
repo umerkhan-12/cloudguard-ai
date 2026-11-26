@@ -181,3 +181,13 @@ def test_seed_aggregation(tmp_path, monkeypatch):
     assert res["meta"]["n_seeds"] == 3 and res["meta"]["train_seconds_total"] == 30.0
     assert res["test_predictions"]["a"]["verdict"] == 1 and res["test_predictions"]["b"]["verdict"] == 1
     assert (tmp_path / "demo.json").exists()
+
+
+def test_single_run_keeps_its_bootstrap_interval(tmp_path, monkeypatch):
+    monkeypatch.setattr(C, "RESULTS", tmp_path)
+    monkeypatch.setattr(seeds, "SEED_DIR", tmp_path / "seeds")
+    (tmp_path / "seeds").mkdir()
+    (tmp_path / "seeds" / "solo_s0.json").write_text(json.dumps(_fake_run(0.91, {"a": 1})))
+    res = seeds.aggregate("solo")
+    assert res["binary"]["test"]["macro_f1_ci95"] == [0.8, 0.9]          # not collapsed to [m, m]
+    assert res["meta"]["ci_kind"] == "95% bootstrap interval" and res["meta"]["n_seeds"] == 1

@@ -40,7 +40,9 @@ def _agg_binary(runs: list[dict]) -> dict:
     out["confusion"] = {c: int(round(v)) for c, v in cm.items()}
     out["confusion_mean"] = cm
     m, s = _mean_std([r["macro_f1"] for r in runs])
-    out["macro_f1_ci95"] = [m - s, m + s]            # shown as mean +/- std over seeds
+    if len(runs) > 1:
+        out["macro_f1_ci95"] = [m - s, m + s]        # shown as mean +/- std over seeds
+    # a single run keeps its own 95% bootstrap interval
     out["macro_f1_per_seed"] = [r["macro_f1"] for r in runs]
     out.pop("pr_curve", None) if any("pr_curve" not in r for r in runs) else None
     return out
@@ -93,7 +95,7 @@ def aggregate(key: str, delete_seeds: bool = False) -> dict | None:
     res["meta"] = {**runs[0].get("meta", {}), "n_seeds": len(runs),
                    "seeds": [int(f.stem.rsplit("_s", 1)[1]) for f in files],
                    "train_seconds_total": float(sum(r.get("meta", {}).get("train_seconds", 0) for r in runs)),
-                   "ci_kind": "mean +/- std over seeds"}
+                   "ci_kind": "mean +/- std over seeds" if len(runs) > 1 else "95% bootstrap interval"}
     res["meta"].pop("history", None) if len(runs) > 1 and False else None
     save_result(C.RESULTS / f"{key}.json", res)
     return res

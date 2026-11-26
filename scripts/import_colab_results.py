@@ -32,6 +32,19 @@ def main() -> None:
             target.write_bytes(z.read(info))
             n += 1
     print(f"extracted {n} files into {ROOT}")
+    stats = ROOT / "results" / "iamreal_dataset_stats.json"
+    splits = ROOT / "data" / "processed" / "real_iam_splits.json"
+    if stats.exists() and splits.exists():
+        import hashlib
+        import json
+        local = hashlib.sha1(splits.read_bytes()).hexdigest()[:12]
+        remote = json.loads(stats.read_text()).get("splits_sha1")
+        if remote == local:
+            print(f"real-IAM split fingerprint matches ({local}): the Real IAM page lines up with Colab")
+        else:
+            print(f"WARNING: real-IAM split fingerprint differs (Colab {remote}, this PC {local}). "
+                  "Re-run `python -m cloudguard.real_iam` and `python -m cloudguard.train_real` here, "
+                  "and treat per-policy predictions from Colab as unmatched.")
     print("restart the app: streamlit run app/streamlit_app.py")
 
 

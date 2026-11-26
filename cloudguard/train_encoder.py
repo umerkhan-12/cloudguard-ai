@@ -133,7 +133,9 @@ class EncoderRunner:
         return out
 
     def fit(self, tr_files, Y_tr, va_files, Y_va, epochs: int, lr: float, bs: int,
-            row_index: np.ndarray | None = None) -> list[dict]:
+            row_index: np.ndarray | None = None, max_seqs: int = 16) -> list[dict]:
+        """``bs`` files per optimiser step; each step is split into micro-batches of at most
+        ``max_seqs`` windows so GPU memory does not grow with the number of windows per file."""
         torch = self.torch
         rng = np.random.default_rng(self.seed)
         rows = np.arange(len(tr_files)) if row_index is None else np.asarray(row_index)
@@ -155,10 +157,23 @@ class EncoderRunner:
             perm = rows[rng.permutation(len(rows))]
             for i in range(0, len(perm), bs):
                 sel = perm[i:i + bs]
-                logits = self._file_logits([tr_files[j] for j in sel])
-                loss = loss_fn(logits, Yt[sel].to(self.device))
+                micro, cur, n_seq = [], [], 0
+                for j in sel:
+                    w = len(tr_files[j])
+                    if cur and n_seq + w > max_seqs:
+                        micro.append(cur)
+                        cur, n_seq = [], 0
+                    cur.append(j)
+                    n_seq += w
+                micro.append(cur)
                 opt.zero_grad(set_to_none=True)
-                scaler.scale(loss).backward()
+                loss_total = 0.0
+                for mb in micro:
+                    logits = self._file_logits([tr_files[j] for j in mb])
+                    mb_loss = loss_fn(logits, Yt[mb].to(self.device)) * (len(mb) / len(sel))
+                    scaler.scale(mb_loss).backward()
+                    loss_total += mb_loss.item()
+                loss = torch.tensor(loss_total)
                 scaler.unscale_(opt)
                 torch.nn.utils.clip_grad_norm_(self.model.parameters(), 1.0)
                 scaler.step(opt)
@@ -197,11 +212,18 @@ def _thresholds(Y_va: np.ndarray, pv: np.ndarray) -> np.ndarray:
     return np.array([best_threshold(Y_va[:, j], pv[:, j]) for j in range(Y_va.shape[1])])
 
 
+def _thin(rows, n: int):
+    """About ``n`` rows spread evenly over the list (keeps both classes in a smoke test)."""
+    return rows[::max(1, len(rows) // n)][:n]
+
+
 def run_iam(spec: IamSpec, model_name: str, epochs: int, lr: float, bs: int, max_len: int,
-            tag: str, seed: int, rare_boost: int, save_model: bool) -> dict:
+            tag: str, seed: int, rare_boost: int, save_model: bool, limit: int | None = None) -> dict:
     C.ensure_dirs()
     data = spec.load()
     train, val, test, ood = data["train"], data["val"], data["test"], data["ood"]
+    if limit:
+        train, val, test, ood = (_thin(v, limit) for v in (train, val, test, ood))
     key = f"{spec.prefix}_{tag}"
     print(f"== {spec.name} / {model_name} / seed {seed} ==  train {len(train)} val {len(val)} "
           f"test {len(test)} challenge {len(ood)}")
@@ -234,10 +256,15 @@ def run_iam(spec: IamSpec, model_name: str, epochs: int, lr: float, bs: int, max
 
 
 def run_terraform(model_name: str, epochs: int, lr: float, bs: int, max_len: int, tag: str,
-                  max_train: int | None, windows: int, seed: int, save_model: bool) -> dict:
+                  max_train: int | None, windows: int, seed: int, save_model: bool,
+                  limit: int | None = None) -> dict:
     C.ensure_dirs()
     task = tf_data.load_task(max_train)
     train, val, test, rules, labels = (task[k] for k in ("train", "val", "test", "rules", "labels"))
+    if limit:                       # smoke test on the LONGEST files = the worst case for GPU memory
+        train = train.assign(n=train["tf_code"].str.len()).nlargest(limit, "n").drop(columns="n")
+        train = train.reset_index(drop=True)
+        val, test = val.head(limit).reset_index(drop=True), test.head(limit).reset_index(drop=True)
     if len(val) > 3000:
         val = val.sample(3000, random_state=C.SEED).reset_index(drop=True)
     print(f"== Terraform / {model_name} / seed {seed} / {windows} window(s) ==  train {len(train)} "
@@ -287,8 +314,11 @@ def main() -> None:
     ap.add_argument("--tag", default="codebert", help="name of the result/artifact")
     ap.add_argument("--save-model", action="store_true", help="also save the weights (450 MB)")
     ap.add_argument("--force", action="store_true", help="redo seeds that already have a result")
+    ap.add_argument("--limit", type=int, default=None,
+                    help="smoke test on ~N rows; results get a smoke_ prefix")
     a = ap.parse_args()
-    key = (f"{SPECS[a.dataset].prefix}_{a.tag}" if a.task == "iam" else f"tf_{a.tag}")
+    tag = f"smoke_{a.tag}" if a.limit else a.tag
+    key = (f"{SPECS[a.dataset].prefix}_{tag}" if a.task == "iam" else f"tf_{tag}")
     for seed in a.seeds:
         if S.seed_path(key, seed).exists() and not a.force:
             print(f"-- seed {seed}: already done, skipping (use --force to redo)")
@@ -297,10 +327,11 @@ def main() -> None:
             spec = SPECS[a.dataset]
             run_iam(spec, a.model, a.epochs or 8, a.lr or 3e-5, a.batch_size,
                     a.max_len or (512 if a.dataset == "real" else 384),
-                    a.tag, seed, a.rare_boost, a.save_model and seed == a.seeds[0])
+                    tag, seed, a.rare_boost, a.save_model and seed == a.seeds[0], a.limit)
         else:
             run_terraform(a.model, a.epochs or 3, a.lr or 3e-5, a.batch_size, a.max_len or 512,
-                          a.tag, a.max_train, a.windows, seed, a.save_model and seed == a.seeds[0])
+                          tag, a.max_train, a.windows, seed, a.save_model and seed == a.seeds[0],
+                          a.limit)
     res = S.aggregate(key)
     if res:
         b = res["binary"]["test"]

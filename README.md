@@ -130,21 +130,33 @@ the source from the formatting.
 |---|---|---|---|---|---|
 | XGBoost trained on real policies | **0.775** (0.72-0.82) | 0.77 | 0.90 | 0.89 | 0.763 |
 | TF-IDF + LR trained on real policies | 0.766 (0.71-0.82) | 0.78 | 0.85 | 0.87 | 0.753 |
-| Expert rules (wildcard checks) | 0.753 (0.70-0.81) | 0.78 | 0.83 | 0.74 | 0.726 |
+| Expert rules (wildcard checks) | 0.753 (0.70-0.81) | 0.78 | 0.83 | - | 0.726 |
 | XGBoost trained on SYNTHETIC policies | 0.750 (0.70-0.80) | 0.76 | 0.88 | 0.74 | - |
-| Naive rules (flag any wildcard) | 0.705 (0.65-0.76) | 0.71 | 0.91 | 0.70 | 0.691 |
+| Naive rules (flag any wildcard) | 0.705 (0.65-0.76) | 0.71 | 0.91 | - | 0.691 |
 | TF-IDF + LR trained on SYNTHETIC policies | 0.634 (0.58-0.69) | 0.76 | 0.54 | 0.71 | - |
 
-CodeBERT and the LoRA LLM on real data are produced by the Colab run (step 7 and 10).
+PR-AUC is only given for systems that output a ranked score; rules give a yes/no answer.
+CodeBERT and the LoRA LLM on real data are produced by the Colab run (steps 7 and 8).
+
+**Selection caveat.** The 15 extra "wildcard position" features of the real-data XGBoost model were
+designed after reading disagreements between a plain wildcard check and the scanner on policies
+that included the test split, and the second feature set was kept over the first because it scored
+higher on the test split (0.775 vs 0.679 with the base features only). The XGBoost number above, and its
+cross-validation score (which uses the same features), are therefore somewhat optimistic. The TF-IDF
+model and the rules involved no such selection.
 
 **What this shows**
 
 1. **Real data is much harder than the synthetic set** (0.63-0.78 instead of 0.95-0.99). The
-   label is a scanner's verdict with exceptions (for example `*` on actions that cannot be scoped
-   to a resource, or wildcards only in the last part of an ARN), not a planted flaw.
+   likely reasons: the label is a scanner's verdict with exceptions (in a dozen disagreements we
+   read, `*` on actions that cannot be scoped to a resource was tolerated, while wildcards in the
+   region or account part of an ARN were flagged), the label sometimes depends on whether the scanner
+   could resolve Terraform references, and the file-level label cannot always be attributed to one
+   policy. We did not measure how much each reason contributes.
 2. **Learned models beat the rules, modestly.** Trained on real policies, XGBoost and TF-IDF reach
-   0.77 against 0.75 for the expert rules; the gap is clearer in cross-validation (0.763 vs 0.726)
-   and in PR-AUC (0.89 vs 0.74). The confidence intervals overlap on a test set of 295 policies.
+   0.77 against 0.75 for the expert rules; the gap is larger in cross-validation (0.763 and 0.753 vs
+   0.726). The confidence intervals overlap on a test set of 295 policies, and the XGBoost margin is
+   subject to the selection caveat above, so treat this as "about the same, slightly better".
 3. **Training on synthetic data transfers partly.** XGBoost trained only on synthetic policies
    scores 0.750 on real ones (about the same as the rules); the synthetic TF-IDF model drops to 0.634.
 4. **Naive wildcard matching** is the weakest rule-based option (0.705), as on the synthetic data.

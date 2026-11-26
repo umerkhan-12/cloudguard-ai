@@ -27,8 +27,12 @@ def link_drive(folder: str = "cloudguard_ai_runs", root: str = "/content/cloudgu
     print("results/ and artifacts/ now live in Google Drive:", base)
 
 
+FORCE: list[str] = []      # names (or parts of names) of steps to redo even if their output exists
+
+
 def step(name: str, cmd: str, outputs: list[str], force: bool = False) -> None:
     """Run a shell command; skip it if its outputs exist; raise (stop Run all) if it fails."""
+    force = force or any(f.lower() in name.lower() for f in FORCE)
     if not force and outputs and all(os.path.exists(o) for o in outputs):
         print(f"[skip] {name}: already done ({', '.join(outputs)})")
         return
