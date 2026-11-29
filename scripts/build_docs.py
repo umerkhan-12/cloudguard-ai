@@ -651,17 +651,34 @@ def build_report():
     para(d, f"app/streamlit_app.py is a Streamlit application, deployed on Streamlit Community Cloud at {APP} "
             "(locally: streamlit run app/streamlit_app.py). Pages:")
     bullets(d, [
-        ("Overview: ", "the four detector families and headline numbers."),
-        ("IAM policy scanner: ", "pick a test or challenge policy or paste your own; every detector's verdict "
-         "side by side, the rule findings with severity and fix advice, and the features XGBoost relied on."),
+        ("Overview: ", "a three-step 'try it' guide, the four detector families and headline numbers."),
+        ("IAM policy scanner: ", "upload a .json policy file, paste a policy, or pick a test or challenge "
+         "sample; every detector's verdict side by side, the rule findings with severity and fix advice, and "
+         "the features XGBoost relied on."),
         ("Real IAM scanner: ", "real policies from GitHub with the scanner's verdict and where rules and models disagree."),
-        ("Terraform scanner: ", "rule-by-rule findings against the scanner's labels."),
+        ("Terraform scanner: ", "upload one or several .tf files, paste code, or pick a gold sample; "
+         "rule-by-rule findings, ranked by severity, against the scanner's labels."),
         ("Results: ", "headline table, per-vulnerability heatmap, unseen styles, label leakage, Terraform, "
          "fine-tuning before/after, disagreements and the real-data comparison."),
         ("Method and limits: ", "how the evaluation works and what it cannot show."),
     ])
-    para(d, "Rules, XGBoost and TF-IDF run live. CodeBERT and the LoRA model are too large for the repository, so "
-            "the GUI shows their recorded predictions on the dataset samples.")
+    para(d, "Using the scanners. A user can upload their own file, paste text or choose a sample. The scan "
+            "runs as soon as the input arrives, and editing the text re-runs it, so the effect of a change is "
+            "visible at once. Each scan shows:")
+    bullets(d, [
+        ("A plain verdict at the top: ", "green 'Looks safe' when no detector flags the input, red "
+         "'Misconfigured' or 'Has violations' when all of them do, and amber when they disagree, with how "
+         "many detectors flagged it."),
+        ("The first fix: ", "the advice for the most serious finding. IAM findings carry the rule engine's "
+         "severity; each Terraform check is given tfsec's default severity (critical, high, medium, low), so "
+         "an SSH port open to the internet is listed before missing bucket logging."),
+        ("A downloadable report: ", "the full scan (input, every detector's output and the findings) as a "
+         "JSON file."),
+    ])
+    para(d, "Sample files to try (a risky and a safe IAM policy and an insecure Terraform file) are offered "
+            "on the upload screen and kept in the repository's examples/ folder. Rules, XGBoost and TF-IDF run "
+            "live on uploaded input. CodeBERT and the LoRA model are too large for the repository, so the GUI "
+            "shows their recorded predictions on the dataset samples only.")
 
     d.add_heading("8. Discussion", 1)
     bullets(d, [
@@ -714,6 +731,7 @@ def build_report():
         "notebooks/ - the Colab training notebook and the executed notebooks of the runs",
         "cloudguard/ - the Python package (rules, features, training, evaluation)",
         "app/ - the Streamlit GUI; results/ - one JSON result file per system",
+        "examples/ - sample IAM policy and Terraform files to upload in the GUI",
         "docs/ - this report, the proposal and the references",
     ])
     para(d, "Reproduce: pip install -r requirements.txt; python -m cloudguard.download --tf-train; "
