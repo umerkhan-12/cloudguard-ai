@@ -1,6 +1,10 @@
-CloudGuard AI - Gen AI course project
+CloudGuard AI - Generative AI course project
+FAST-NUCES Karachi, Department of Computer Science (BSCS)
+Instructor: Dr. Usman Ali
 
 GitHub repository:
 https://github.com/umerkhan-12/cloudguard-ai
 
-Group members: Umer Khan, Ali
+Group members:
+Umer Khan (23K-0798)
+Ali Bhutto (23K-0730)

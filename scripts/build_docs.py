@@ -25,9 +25,11 @@ REPO = "https://github.com/umerkhan-12/cloudguard-ai"
 
 # Fill these in before submitting (also editable directly in Word).
 COURSE = "Generative AI"
-INSTRUCTOR = "[Instructor name]"
-INSTITUTION = "[University / Department]"
-MEMBERS = [("Umer Khan", "[Roll number]"), ("Ali [surname]", "[Roll number]")]
+INSTRUCTOR = "Dr. Usman Ali"
+INSTITUTION = ("FAST National University of Computer and Emerging Sciences (FAST-NUCES)\n"
+               "Karachi Campus\n"
+               "Department of Computer Science, BS Computer Science (BSCS)")
+MEMBERS = [("Umer Khan", "23K-0798"), ("Ali Bhutto", "23K-0730")]
 DATE = "29 November 2026"
 
 FAMILY_COLOR = {"rules": "#2a78d6", "classical": "#eb6834", "neural": "#1baf7a",
@@ -427,7 +429,7 @@ def build_proposal():
     d.add_heading("9. Division of work", 1)
     table(d, ["Member", "Responsibility"], [
         ["Umer Khan", "Design, datasets, rule engine, classical models, evaluation, GUI, report"],
-        ["Ali", "GPU training runs on Google Colab (CodeBERT, LoRA), result collection and checking"],
+        ["Ali Bhutto", "GPU training runs on Google Colab (CodeBERT, LoRA), result collection and checking"],
     ], widths=[4, 12])
     d.add_heading("References", 1)
     bullets(d, REFERENCES, numbered=True)
@@ -698,7 +700,7 @@ def build_report():
     table(d, ["Member", "Contribution"], [
         ["Umer Khan", "Project design, data pipelines, real IAM dataset, rule engines, classical models, "
                       "evaluation, GUI, report"],
-        ["Ali", "GPU training on Google Colab (CodeBERT for IAM and Terraform, Qwen2.5-Coder LoRA), notebook "
+        ["Ali Bhutto", "GPU training on Google Colab (CodeBERT for IAM and Terraform, Qwen2.5-Coder LoRA), notebook "
                 "fixes for the final run, result export"],
     ], widths=[4, 12])
 
