@@ -29,6 +29,12 @@ The GUI is deployed on Streamlit Community Cloud from this repository (`app/stre
 `requirements.txt`). Rules, XGBoost and TF-IDF run live there; CodeBERT and the LoRA model are
 shown as their recorded predictions. GPU training needs `pip install -r requirements-train.txt`.
 
+How to use it: open **IAM policy scanner** or **Terraform scanner**, then pick a sample, paste
+your own, or choose **Upload a file** (`.json` policies, one or more `.tf` files). The scan runs
+right away. A coloured verdict at the top says whether the input looks safe, risky, or whether
+the detectors disagree, and gives the first fix. Each scan can be downloaded as JSON. Files to
+try are in [`examples/`](examples/).
+
 ## Quick start (your PC, no GPU needed)
 
 ```bash

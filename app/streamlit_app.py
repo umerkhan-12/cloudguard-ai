@@ -190,6 +190,43 @@ def chips(items) -> str:
     return "".join(f'<span class="cg-chip">{esc(i)}</span>' for i in items) or         '<span class="cg-sub">none</span>'
 
 
+def overall_verdict(flagged: int, total: int, risky: str, safe: str, top_fix: str = "") -> None:
+    """One plain-language answer at the top of a scan: is this risky or not?"""
+    if flagged == 0:
+        bg, fg, icon = "#e8f6e8", "#006300", "&#10003;"
+        head, body = safe, f"None of the {total} detectors found a problem."
+    elif flagged == total:
+        bg, fg, icon = "#fbeaea", BAD, "&#9888;"
+        head, body = risky, f"All {total} detectors flag it."
+    else:
+        bg, fg, icon = "#fff4e0", "#9a5b00", "&#9888;"
+        head = f"Possibly {risky.lower()}"
+        body = f"{flagged} of {total} detectors flag it. Check the findings below."
+    fix = f"<div style='font-weight:400;margin-top:4px'>First fix: {top_fix}</div>" if top_fix else ""
+    st.markdown(f'<div class="cg-banner" style="background:{bg};color:{fg};font-size:1.15rem">'
+                f'{icon} <b>{head}</b> &nbsp;<span style="font-weight:400">{body}</span>{fix}</div>',
+                unsafe_allow_html=True)
+
+
+def upload_text(label: str, types: list[str], multiple: bool = False):
+    """Read uploaded file(s) as text. Returns (text, key) or (None, None) before an upload."""
+    files = st.file_uploader(label, type=types, accept_multiple_files=multiple)
+    if not files:
+        return None, None
+    files = files if multiple else [files]
+    parts = []
+    for f in files:
+        raw = f.getvalue().decode("utf-8", errors="replace")
+        parts.append(f"# ---- {f.name}\n{raw}" if multiple and len(files) > 1 else raw)
+    key = "|".join(f"{f.name}:{f.size}" for f in files)
+    return "\n\n".join(parts), key
+
+
+def report_button(name: str, report: dict) -> None:
+    st.download_button("Download this scan as JSON", json.dumps(report, indent=2, default=str),
+                        file_name=f"cloudguard_{name}_scan.json", mime="application/json")
+
+
 def truth_banner(label: int, tags: list[str]) -> None:
     if label:
         st.markdown(f'<div class="cg-banner" style="background:#fbeaea;color:{BAD}">'
@@ -280,6 +317,11 @@ def page_overview() -> None:
     st.title("CloudGuard AI")
     st.markdown("**Detecting risky AWS IAM policies and Terraform configurations with machine "
                 "learning, and comparing the models against security rules.**")
+    st.info("**Try it in 30 seconds.** 1. Open **IAM policy scanner** or **Terraform scanner** in the "
+            "left menu. 2. Pick a sample, paste your own, or choose **Upload a file** (a sample file "
+            "to download is offered there). 3. Read the coloured verdict at the top: green = safe, "
+            "red = risky, amber = the detectors disagree. The findings below say what is wrong and "
+            "how to fix it.")
     iam = metric_table(systems("iam"))
     tf = systems("terraform")
     c = st.columns(4)
@@ -370,28 +412,41 @@ def page_overview() -> None:
 # ------------------------------------------------------------- IAM scanner
 def page_iam() -> None:
     st.title("IAM policy scanner")
-    st.caption("Paste a policy or pick a sample. Every available detector scans it; "
-               "you see where they agree and where they do not.")
+    st.caption("Upload a policy file, paste one, or pick a sample. Every detector scans it at once "
+               "and the result updates as soon as you change the text (click outside the box or "
+               "press Ctrl+Enter).")
     samples = iam_samples()
     left, right = st.columns([5, 6], gap="large")
 
     with left:
-        source = st.radio("Policy source", ["Dataset test sample", "Challenge set (hand-written)",
-                                            "Paste my own"], horizontal=True)
+        source = st.radio("Policy source", ["Upload a file", "Dataset test sample",
+                                            "Challenge set (hand-written)", "Paste my own"],
+                          horizontal=True, index=1)
         rec = None
-        if source == "Dataset test sample" and samples["test"]:
+        uploaded, up_key = None, None
+        if source == "Upload a file":
+            uploaded, up_key = upload_text(
+                "IAM policy (.json): a policy, an AWS 'PolicyDocument' wrapper, or a dataset record",
+                ["json"])
+            if uploaded is None:
+                st.caption("No file? Download a sample to try: ")
+                st.download_button("risky_policy.json", (ROOT / "examples" / "risky_policy.json")
+                                   .read_text(encoding="utf-8"), "risky_policy.json")
+                st.stop()
+        elif source == "Dataset test sample" and samples["test"]:
             only_bad = st.toggle("Show misconfigured samples first", value=True)
             pool = sorted(samples["test"], key=lambda r: -r["label"] if only_bad else 0)
             rec = st.selectbox("Sample", pool, format_func=lambda r: r["entity_name"])
         elif source.startswith("Challenge") and samples["ood"]:
             rec = st.selectbox("Sample", samples["ood"],
                                format_func=lambda r: f"{r['entity_name']} - {r['note'][:60]}")
-        default = json.dumps(
+        default = uploaded if uploaded is not None else json.dumps(
             D.clean_policy(rec["policy_document"]) if rec else
             {"Version": "2012-10-17", "Statement": [
                 {"Effect": "Allow", "Action": "s3:*", "Resource": "*"}]}, indent=2)
-        text = st.text_area("Policy JSON (statement names are removed before scanning)", default,
-                            height=300, key=f"pol-{rec['profile_id'] if rec else 'own'}")
+        box_key = f"up-{up_key}" if up_key else f"pol-{rec['profile_id'] if rec else 'own'}"
+        text = st.text_area("Policy JSON (you can edit it; statement names are removed before scanning)",
+                            default, height=300, key=box_key)
         ctx0 = D.record_context(rec) if rec else P.default_context()
         c1, c2, c3 = st.columns(3)
         env = c1.selectbox("Environment", ["prod", "staging", "dev", "sandbox"],
@@ -412,7 +467,11 @@ def page_iam() -> None:
     scan = P.scan_iam(policy, ctx, use_codebert=use_bert)
     edited = rec is not None and D.policy_hash(policy) != D.policy_hash(rec["policy_document"])
 
+    finds = sorted(scan["rules"]["findings"], key=lambda f: SEVERITY_ORDER[f["severity"]])
     with right:
+        ag = scan["agreement"]
+        overall_verdict(ag["flagged_by"], ag["systems"], "Misconfigured", "Looks safe",
+                        finds[0]["fix"] if finds else "")
         if rec and not edited:
             truth_banner(rec["label"], rec.get("vulnerabilities", []))
             if rec.get("note"):
@@ -436,20 +495,13 @@ def page_iam() -> None:
                         stored[short(r["system"])] = p
         for name, p in stored.items():
             cards.append((name, p["verdict"], "recorded run"))
+        st.markdown("**What each detector says**")
         st.markdown(cards_grid(cards), unsafe_allow_html=True)
-
-        ag = scan["agreement"]
         st.write("")
-        if ag["unanimous"]:
-            st.success(f"All {ag['systems']} live detectors agree.")
-        else:
-            st.warning(f"Detectors disagree: {ag['flagged_by']} of {ag['systems']} flag this policy. "
-                       "Disagreements are where a second opinion earns its keep.")
-
+        report_button("iam", {"policy": policy, "context": ctx, "scan": scan})
 
     # full-width details below the two columns
     st.subheader("Rule findings")
-    finds = sorted(scan["rules"]["findings"], key=lambda f: SEVERITY_ORDER[f["severity"]])
     if finds:
         finding_cards([{"severity": f["severity"], "title": f["title"],
                         "meta": f"{f['rule_id']} &middot; " + ("whole policy" if f["statement"] < 0
@@ -576,9 +628,19 @@ def page_terraform() -> None:
     samples = tf_samples()
     left, right = st.columns([5, 6], gap="large")
     with left:
-        source = st.radio("Source", ["Gold test sample", "Paste my own"], horizontal=True)
+        source = st.radio("Source", ["Upload .tf files", "Gold test sample", "Paste my own"],
+                          horizontal=True, index=1)
         row = None
-        if source == "Gold test sample" and len(samples):
+        uploaded, up_key = None, None
+        if source.startswith("Upload"):
+            uploaded, up_key = upload_text("Terraform files (.tf), one or several", ["tf", "txt"],
+                                           multiple=True)
+            if uploaded is None:
+                st.caption("No file? Download a sample to try:")
+                st.download_button("insecure_example.tf", (ROOT / "examples" / "insecure_example.tf")
+                                   .read_text(encoding="utf-8"), "insecure_example.tf")
+                st.stop()
+        elif source == "Gold test sample" and len(samples):
             def label(i):
                 r = samples.iloc[i]
                 types = sorted({b.type for b in tf_rules.parse_blocks(r["tf_code"])})[:3]
@@ -586,13 +648,13 @@ def page_terraform() -> None:
                 return f"#{i + 1}  {', '.join(types) or 'snippet'}  ({state})"
             idx = st.selectbox("Sample", range(len(samples)), format_func=label)
             row = samples.iloc[idx]
-        default = row["tf_code"] if row is not None else (
+        default = uploaded if uploaded is not None else row["tf_code"] if row is not None else (
             'resource "aws_s3_bucket" "logs" {\n  bucket = "my-app-logs"\n}\n\n'
             'resource "aws_security_group" "web" {\n  name = "web"\n  ingress {\n'
             '    from_port   = 22\n    to_port     = 22\n    protocol    = "tcp"\n'
             '    cidr_blocks = ["0.0.0.0/0"]\n  }\n}\n')
-        code = st.text_area("Terraform code", default, height=340,
-                            key=f"tf-{idx if row is not None else 'own'}")
+        code = st.text_area("Terraform code (you can edit it)", default, height=340,
+                            key=f"up-{up_key}" if up_key else f"tf-{idx if row is not None else 'own'}")
         use_bert = st.toggle("Also run fine-tuned CodeBERT (slower on CPU)",
                              value=P.available()["tf_codebert"],
                              disabled=not P.available()["tf_codebert"])
@@ -609,9 +671,16 @@ def page_terraform() -> None:
             if key in scan:
                 cards.append((name, scan[key]["verdict"],
                               f"any-violation score {scan[key]['score']:.2f}"))
+        live = [v for _, v, _ in cards]
+        tf_finds = scan["rules"]["findings"]
+        overall_verdict(sum(bool(v) for v in live), len(live), "Has violations", "Looks clean",
+                        f"{tf_finds[0]['fix']} ({tf_finds[0]['resource']}, line {tf_finds[0]['line']})"
+                        if tf_finds else "")
         if truth is not None:
             cards.insert(0, ("Scanner label (truth)", int(bool(truth)), f"{len(truth)} rule ID(s)"))
+        st.markdown("**What each detector says**")
         st.markdown(cards_grid(cards, "Violations", "Clean"), unsafe_allow_html=True)
+        report_button("terraform", {"scan": scan})
         st.markdown("Resources found: " + chips(scan["resources"][:10]), unsafe_allow_html=True)
         st.subheader("Rule findings")
         if scan["rules"]["findings"]:
