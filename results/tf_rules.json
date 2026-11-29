@@ -377,7 +377,7 @@
   }
  },
  "meta": {
-  "scan_seconds": 0.3,
+  "scan_seconds": 0.2,
   "note": "Regex/block checks; no HCL parser, no variable resolution.",
   "train_source": "aws_train.csv (published train split), 40000 rows sampled",
   "n_train": 40000,

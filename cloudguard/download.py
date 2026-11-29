@@ -58,6 +58,12 @@ def download_terraform(train: bool = False, eval_: bool = True, gold: bool = Tru
     if train:
         wanted.append(C.TF_TRAIN)
     for dest in wanted:
+        packed = dest.with_suffix(".zip")   # the repository ships aws_train.csv zipped (GitHub size limit)
+        if not dest.exists() and packed.exists():
+            import zipfile
+            with zipfile.ZipFile(packed) as z:
+                z.extract(dest.name, dest.parent)
+            print(f"  unzipped     {dest.name} from {packed.name}")
         _fetch(C.TF_URLS[dest], dest, min_bytes=10_000)   # LFS pointers are ~130 bytes
 
 

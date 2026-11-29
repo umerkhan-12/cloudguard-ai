@@ -1,0 +1,6 @@
+CloudGuard AI - Gen AI course project
+
+GitHub repository:
+https://github.com/umerkhan-12/cloudguard-ai
+
+Group members: Umer Khan, Ali

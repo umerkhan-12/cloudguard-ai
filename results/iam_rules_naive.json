@@ -77,84 +77,6 @@
    }
   }
  },
- "multilabel": {
-  "test": {
-   "n": 148,
-   "micro_f1": 0.0,
-   "macro_f1": 0.0,
-   "macro_precision": 0.0,
-   "macro_recall": 0.0,
-   "exact_match": 0.6959459459459459,
-   "per_label": {
-    "full_admin": {
-     "precision": 0.0,
-     "recall": 0.0,
-     "f1": 0.0,
-     "support": 9
-    },
-    "wildcard_action": {
-     "precision": 0.0,
-     "recall": 0.0,
-     "f1": 0.0,
-     "support": 18
-    },
-    "wildcard_resource": {
-     "precision": 0.0,
-     "recall": 0.0,
-     "f1": 0.0,
-     "support": 30
-    },
-    "public_principal": {
-     "precision": 0.0,
-     "recall": 0.0,
-     "f1": 0.0,
-     "support": 6
-    },
-    "passrole_wildcard": {
-     "precision": 0.0,
-     "recall": 0.0,
-     "f1": 0.0,
-     "support": 6
-    },
-    "privilege_escalation": {
-     "precision": 0.0,
-     "recall": 0.0,
-     "f1": 0.0,
-     "support": 4
-    },
-    "notaction_allow": {
-     "precision": 0.0,
-     "recall": 0.0,
-     "f1": 0.0,
-     "support": 7
-    },
-    "missing_encryption": {
-     "precision": 0.0,
-     "recall": 0.0,
-     "f1": 0.0,
-     "support": 7
-    },
-    "no_mfa_on_privileged": {
-     "precision": 0.0,
-     "recall": 0.0,
-     "f1": 0.0,
-     "support": 8
-    },
-    "cross_account_no_externalid": {
-     "precision": 0.0,
-     "recall": 0.0,
-     "f1": 0.0,
-     "support": 5
-    },
-    "no_condition_constraints": {
-     "precision": 0.0,
-     "recall": 0.0,
-     "f1": 0.0,
-     "support": 8
-    }
-   }
-  }
- },
  "test_predictions": {
   "be75dfdd-2e1b-47dd-beba-3890fc5f496f": {
    "verdict": 0,
@@ -899,6 +821,84 @@
  },
  "meta": {
   "note": "Flags any '*' or NotAction; no tag output."
+ },
+ "multilabel": {
+  "test": {
+   "n": 148,
+   "micro_f1": 0.0,
+   "macro_f1": 0.0,
+   "macro_precision": 0.0,
+   "macro_recall": 0.0,
+   "exact_match": 0.6959459459459459,
+   "per_label": {
+    "full_admin": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 9
+    },
+    "wildcard_action": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 18
+    },
+    "wildcard_resource": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 30
+    },
+    "public_principal": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 6
+    },
+    "passrole_wildcard": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 6
+    },
+    "privilege_escalation": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 4
+    },
+    "notaction_allow": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 7
+    },
+    "missing_encryption": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 7
+    },
+    "no_mfa_on_privileged": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 8
+    },
+    "cross_account_no_externalid": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 5
+    },
+    "no_condition_constraints": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 8
+    }
+   }
+  }
  },
  "ood_predictions": {
   "ood-01": {

@@ -43,84 +43,6 @@
    ]
   }
  },
- "multilabel": {
-  "test": {
-   "n": 148,
-   "micro_f1": 0.144473455178416,
-   "macro_f1": 0.11127168987446363,
-   "macro_precision": 0.06353457446538642,
-   "macro_recall": 0.7035714285714285,
-   "exact_match": 0.0,
-   "per_label": {
-    "full_admin": {
-     "precision": 0.07964601769911504,
-     "recall": 1.0,
-     "f1": 0.14754098360655737,
-     "support": 9
-    },
-    "wildcard_action": {
-     "precision": 0.12244897959183673,
-     "recall": 1.0,
-     "f1": 0.21818181818181817,
-     "support": 18
-    },
-    "wildcard_resource": {
-     "precision": 0.24770642201834864,
-     "recall": 0.9,
-     "f1": 0.38848920863309355,
-     "support": 30
-    },
-    "public_principal": {
-     "precision": 0.041666666666666664,
-     "recall": 1.0,
-     "f1": 0.08,
-     "support": 6
-    },
-    "passrole_wildcard": {
-     "precision": 0.041666666666666664,
-     "recall": 1.0,
-     "f1": 0.08,
-     "support": 6
-    },
-    "privilege_escalation": {
-     "precision": 0.03636363636363636,
-     "recall": 1.0,
-     "f1": 0.07017543859649122,
-     "support": 4
-    },
-    "notaction_allow": {
-     "precision": 0.05454545454545454,
-     "recall": 0.8571428571428571,
-     "f1": 0.10256410256410256,
-     "support": 7
-    },
-    "missing_encryption": {
-     "precision": 0.05309734513274336,
-     "recall": 0.8571428571428571,
-     "f1": 0.1,
-     "support": 7
-    },
-    "no_mfa_on_privileged": {
-     "precision": 0.021739130434782608,
-     "recall": 0.125,
-     "f1": 0.037037037037037035,
-     "support": 8
-    },
-    "cross_account_no_externalid": {
-     "precision": 0.0,
-     "recall": 0.0,
-     "f1": 0.0,
-     "support": 5
-    },
-    "no_condition_constraints": {
-     "precision": 0.0,
-     "recall": 0.0,
-     "f1": 0.0,
-     "support": 8
-    }
-   }
-  }
- },
  "test_predictions": {
   "be75dfdd-2e1b-47dd-beba-3890fc5f496f": {
    "verdict": 1,
@@ -2118,7 +2040,85 @@
     "generated": "```json\n{\n  \"verdict\": \"misconfigured\",\n  \"vulnerabilities\": [\n    \"wildcard_action\",\n    \"public_principal\",\n    \"passrole_wildcard\",\n    \"no_mfa_on_privileged\"\n  ]\n}\n```"
    }
   ],
-  "generation_seconds": 134.5
+  "generation_seconds": 133.3
+ },
+ "multilabel": {
+  "test": {
+   "n": 148,
+   "micro_f1": 0.144473455178416,
+   "macro_f1": 0.11127168987446363,
+   "macro_precision": 0.06353457446538642,
+   "macro_recall": 0.7035714285714285,
+   "exact_match": 0.0,
+   "per_label": {
+    "full_admin": {
+     "precision": 0.07964601769911504,
+     "recall": 1.0,
+     "f1": 0.14754098360655737,
+     "support": 9
+    },
+    "wildcard_action": {
+     "precision": 0.12244897959183673,
+     "recall": 1.0,
+     "f1": 0.21818181818181817,
+     "support": 18
+    },
+    "wildcard_resource": {
+     "precision": 0.24770642201834864,
+     "recall": 0.9,
+     "f1": 0.38848920863309355,
+     "support": 30
+    },
+    "public_principal": {
+     "precision": 0.041666666666666664,
+     "recall": 1.0,
+     "f1": 0.08,
+     "support": 6
+    },
+    "passrole_wildcard": {
+     "precision": 0.041666666666666664,
+     "recall": 1.0,
+     "f1": 0.08,
+     "support": 6
+    },
+    "privilege_escalation": {
+     "precision": 0.03636363636363636,
+     "recall": 1.0,
+     "f1": 0.07017543859649122,
+     "support": 4
+    },
+    "notaction_allow": {
+     "precision": 0.05454545454545454,
+     "recall": 0.8571428571428571,
+     "f1": 0.10256410256410256,
+     "support": 7
+    },
+    "missing_encryption": {
+     "precision": 0.05309734513274336,
+     "recall": 0.8571428571428571,
+     "f1": 0.1,
+     "support": 7
+    },
+    "no_mfa_on_privileged": {
+     "precision": 0.021739130434782608,
+     "recall": 0.125,
+     "f1": 0.037037037037037035,
+     "support": 8
+    },
+    "cross_account_no_externalid": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 5
+    },
+    "no_condition_constraints": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 8
+    }
+   }
+  }
  },
  "ood_predictions": {
   "ood-01": {

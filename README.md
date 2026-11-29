@@ -18,6 +18,9 @@ and a GUI for the demo.
 Terrascan), and **real IAM policies harvested from those Terraform files** and labelled by the
 scanner's wildcard rule. Models are trained and tested on the real data as well as the synthetic set.
 
+**Submission documents** (report, proposal, references) are in [`docs/`](docs/); all datasets are in
+[`data/`](data/README.md); the executed Colab notebooks are in [`notebooks/`](notebooks/).
+
 ## Quick start (your PC, no GPU needed)
 
 ```bash
@@ -61,7 +64,8 @@ The notebook downloads the datasets and builds the real-policy dataset itself. I
 if its result already exists, and a failing step stops the notebook with a red message, so
 re-running after a disconnect resumes where it stopped.
 
-What the run trains (3 seeds each, mean and spread reported):
+What this notebook *can* train (3 seeds each, mean and spread reported). **Only part of it was
+run for the submitted results**, see below:
 
 | Step | Model | Data |
 |---|---|---|
@@ -71,13 +75,23 @@ What the run trains (3 seeds each, mean and spread reported):
 | 9 | Qwen2.5-Coder + LoRA, plain and boosted, zero-shot baseline in the same pass | synthetic IAM |
 | 10 | Qwen2.5-Coder + LoRA, zero-shot baseline in the same pass | **real** IAM |
 
-`notebooks/CloudGuard_Colab_Training_executed.ipynb` is the executed copy of the *first* Colab run
-(single seed, truncated Terraform, synthetic IAM only).
+**Runs that produced the results in this repository**
+
+| Notebook | What ran |
+|---|---|
+| `notebooks/CloudGuard_Colab_Training_final_run.ipynb` | **The final run (29 Nov 2026), source of every GPU number below.** Tesla T4, seed 42, one seed. Classical models, CodeBERT on synthetic IAM, CodeBERT on Terraform (one 512-token window), Qwen2.5-Coder + LoRA with its zero-shot baseline. All outputs are kept in the notebook. |
+| `notebooks/CloudGuard_Colab_Training_executed.ipynb` | The first run (26 Nov 2026), same steps; superseded by the final run. |
+
+The final run used a version of the notebook adjusted by Ali (pinned package versions, a LoRA
+start-up check, model export). It did **not** run the extra steps of the v2 notebook: 3 seeds,
+CodeBERT and LoRA on the real IAM policies, the Terraform window model and the rare-flaw boost.
+Those remain available in `notebooks/CloudGuard_Colab_Training.ipynb` but have no results.
 
 ## Results
 
-Everything below comes from the files in `results/`: classical models and rules trained on
-Colab (CPU part), CodeBERT and the LoRA LLM trained on a Colab T4 GPU. One run each, one seed.
+Everything below comes from the files in `results/`, produced by the final Colab run: classical
+models and rules on the Colab CPU, CodeBERT and the LoRA LLM on a Tesla T4 GPU. One run each,
+seed 42.
 
 **IAM, "is this policy misconfigured?"** Test split: 148 policies, 45 misconfigured.
 "Tags" = macro-F1 over the 11 vulnerability types. "Challenge" = 40 hand-written policies in
@@ -87,8 +101,8 @@ styles the training data never used. "CV" = 5-fold cross-validation over all 1,0
 | System | Macro-F1 (95% CI) | Precision | Recall | Tags | CV | Challenge |
 |---|---|---|---|---|---|---|
 | Hybrid (rules + XGBoost) | 0.992 (0.97-1.00) | 1.00 | 0.98 | 0.930 | 0.986 | 0.848 |
-| Fine-tuned CodeBERT | 0.992 (0.97-1.00) | 1.00 | 0.98 | 0.562 | - | 0.716 |
-| Qwen2.5-Coder-1.5B + LoRA | 0.992 (0.97-1.00) | 1.00 | 0.98 | 0.716 | - | 0.825 |
+| Fine-tuned CodeBERT | 0.992 (0.97-1.00) | 1.00 | 0.98 | 0.618 | - | 0.771 |
+| Qwen2.5-Coder-1.5B + LoRA | 0.992 (0.97-1.00) | 1.00 | 0.98 | 0.757 | - | 0.850 |
 | XGBoost | 0.984 (0.96-1.00) | 1.00 | 0.96 | 0.937 | 0.985 | 0.825 |
 | Expert rules (11 checks) | 0.984 (0.96-1.00) | 1.00 | 0.96 | 0.873 | 0.965 | **0.900** |
 | TF-IDF + logistic regression | 0.951 (0.91-0.98) | 0.98 | 0.89 | 0.794 | 0.959 | 0.744 |
@@ -101,10 +115,10 @@ styles the training data never used. "CV" = 5-fold cross-validation over all 1,0
 | System | Any violation, macro-F1 | Precision | Recall | Shared rules, micro-F1 | Trained on |
 |---|---|---|---|---|---|
 | TF-IDF + logistic regression | **0.941** | 0.92 | 0.95 | 0.892 | 40,000 files |
-| Fine-tuned CodeBERT | 0.918 | 0.87 | 0.98 | 0.789 | 20,000 files, 3 epochs |
+| Fine-tuned CodeBERT | 0.921 | 0.88 | 0.96 | 0.789 | 20,000 files, 3 epochs |
 | Lightweight rules (36 checks) | 0.917 | 0.95 | 0.87 | **0.948** | nothing |
 
-Measured on a T4: IAM CodeBERT 1.5 min, Terraform CodeBERT 27 min, LoRA 6.8 min (it trains
+Measured on a T4: IAM CodeBERT 1.5 min, Terraform CodeBERT 28 min, LoRA 7.1 min (it trains
 4.4M of 1,548M parameters, 0.28%).
 
 ## Real-data results (IAM policies from real GitHub Terraform)
@@ -136,7 +150,7 @@ the source from the formatting.
 | TF-IDF + LR trained on SYNTHETIC policies | 0.634 (0.58-0.69) | 0.76 | 0.54 | 0.71 | - |
 
 PR-AUC is only given for systems that output a ranked score; rules give a yes/no answer.
-CodeBERT and the LoRA LLM on real data are produced by the Colab run (steps 7 and 8).
+CodeBERT and the LoRA LLM were not trained on the real policies: those notebook steps were not run.
 
 **Selection caveat.** The 15 extra "wildcard position" features of the real-data XGBoost model were
 designed after reading disagreements between a plain wildcard check and the scanner on policies
@@ -167,29 +181,28 @@ model and the rules involved no such selection.
    false alarms on 148 policies, because safe policies contain a harmless `Deny s3:*`.
    Eleven careful checks reach 0.984 with zero false alarms.
 2. **On the verdict, the top systems are statistically tied.** Hybrid, CodeBERT and the LoRA
-   LLM all score 0.992 and all miss the *same single policy* (`data-sandbox-user-4791`, a
-   removed-guardrail case that looks like a compliant policy). XGBoost and the rules score
+   LLM all score 0.992: no false alarms and one missed policy each. XGBoost and the rules score
    0.984. The confidence intervals overlap completely, so there is no winner on this test
    split. Cross-validation gives XGBoost a small edge over the rules (0.985 vs 0.965).
 3. **Fine-tuning a small LLM works, and the numbers show it.** Out of the box the base model
    answers "misconfigured" with all 11 vulnerability tags for every policy (macro-F1 0.233).
    After 7 minutes of LoRA training it reaches 0.992 and 100% valid JSON answers.
 4. **But the fine-tuned models explain worse than they judge.** Their *which flaw* scores are
-   well below the cheap models (CodeBERT 0.562, LoRA 0.716, XGBoost 0.937), and the hardest
+   well below the cheap models (CodeBERT 0.618, LoRA 0.757, XGBoost 0.937), and the hardest
    flaws ("no MFA on privileged operations", "guardrail conditions removed") are nearly
-   missed by them. The learned feature and text models do better on "no MFA" (XGBoost 1.00,
+   missed by them (no MFA: CodeBERT 0.22, LoRA 0.36). The learned feature and text models do better on "no MFA" (XGBoost 1.00,
    TF-IDF 0.93, rules 0.40); "guardrail conditions removed" stays hard for everyone (0.40-0.46
-   for rules, XGBoost and TF-IDF, 0.28 CodeBERT, 0.00 LoRA).
+   for rules, XGBoost and TF-IDF, 0.10 CodeBERT, 0.00 LoRA).
 5. **Rules generalise best.** On 40 hand-written policies in unseen styles the rules score
-   0.900, LoRA and XGBoost 0.825, TF-IDF 0.744, CodeBERT 0.716 (9 false alarms out of 20 safe
-   policies). Models learned the generator's templates; rules encode the security idea.
+   0.900, LoRA 0.850, the hybrid 0.848, XGBoost 0.825, CodeBERT 0.771 (7 false alarms out of 20
+   safe policies), TF-IDF 0.744. Models learned the generator's templates; rules encode the security idea.
 6. **The dataset leaks its labels.** 275 of 300 misconfigured policies contain a statement
    named after its flaw (`AdminAccess`, `PassAnyRole` ...). A model that sees only those names
    scores 0.967, higher than an honest text model (0.951). All models here are trained and
    tested with statement names removed and statement order normalised.
 7. **On Terraform the scanner labels favour rules, but more data helps the text model.** On
    the shared rule IDs the hand-written checks match the scanner best (0.948). TF-IDF trained
-   on 40,000 files is best at "is anything wrong" (0.941). CodeBERT is behind: 44% of the test
+   on 40,000 files is best at "is anything wrong" (0.941). CodeBERT is behind (0.921): 44% of the test
    files are longer than its 512-token window, and it saw 20,000 files for 3 epochs. The
    labels were produced by rule-based scanners, so a model can imitate them but cannot be
    shown to beat them on this data.
@@ -216,10 +229,10 @@ model and the rules involved no such selection.
 - The challenge set is small (40) and written by the same person who wrote the rules.
 - The Terraform rule engine reads text without resolving variables or modules; CodeBERT
   truncates long files to 512 tokens.
-- CodeBERT and the LoRA LLM were each trained once with one seed, so differences of one or
+- CodeBERT and the LoRA LLM were each trained once with one seed (42), so differences of one or
   two points between them and the other systems are within noise.
-- The zero-shot LLM result comes from an earlier Colab pass; the LoRA result from a second pass
-  with the same model and prompt but a smaller training micro-batch (2 x 4 instead of 4 x 2).
+- The neural models were not trained on the real IAM policies, so the real-data comparison covers
+  rules and classical models only.
 
 ## Project layout
 
@@ -246,9 +259,11 @@ cloudguard/
   train_lora.py       LoRA fine-tuning of a code LLM: seeds, real data, zero-shot baseline (GPU)
   predict.py          inference used by the GUI
 app/streamlit_app.py  the GUI
-notebooks/            the Colab notebook, plus an executed copy of the run that made the results
+notebooks/            the Colab notebook, plus executed copies of the runs that made the results
+docs/                 project proposal, final report, references
+data/                 all datasets (see data/README.md)
 scripts/              bundle, import, challenge-set and notebook builders
-tests/                30 unit tests (python -m pytest tests -q)
+tests/                31 unit tests (python -m pytest tests -q)
 data/ood/             the hand-written challenge set
 results/              one JSON per system (read by the GUI)
 ```
