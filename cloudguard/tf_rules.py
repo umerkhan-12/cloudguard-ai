@@ -38,6 +38,7 @@ class TfFinding:
     resource: str
     line: int
     fix: str
+    severity: str = "medium"
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -167,6 +168,22 @@ FIX = {
 }
 IMPLEMENTED = sorted(FIX)
 
+# tfsec's default severity for each implemented check; used to put the most serious finding first.
+SEVERITY = {
+    "AVD-AWS-0107": "critical", "AVD-AWS-0104": "critical", "AVD-AWS-0040": "critical",
+    "AVD-AWS-0041": "critical", "AVD-AWS-0054": "critical",
+    "AVD-AWS-0028": "high", "AVD-AWS-0131": "high", "AVD-AWS-0130": "high", "AVD-AWS-0164": "high",
+    "AVD-AWS-0039": "high", "AVD-AWS-0088": "high", "AVD-AWS-0132": "high", "AVD-AWS-0086": "high",
+    "AVD-AWS-0087": "high", "AVD-AWS-0091": "high", "AVD-AWS-0093": "high", "AVD-AWS-0057": "high",
+    "AVD-AWS-0053": "high", "AVD-AWS-0052": "high", "AVD-AWS-0080": "high", "AVD-AWS-0030": "high",
+    "AVD-AWS-0031": "high",
+    "AVD-AWS-0178": "medium", "AVD-AWS-0089": "medium", "AVD-AWS-0090": "medium",
+    "AVD-AWS-0077": "medium", "AVD-AWS-0177": "medium", "AVD-AWS-0176": "medium",
+    "AVD-AWS-0124": "low", "AVD-AWS-0099": "low", "AVD-AWS-0094": "low", "AVD-AWS-0017": "low",
+    "AVD-AWS-0066": "low", "AVD-AWS-0133": "low", "AVD-AWS-0033": "low", "AVD-AWS-0034": "low",
+}
+SEVERITY_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+
 
 def scan(code: str) -> list[TfFinding]:
     blocks = parse_blocks(code)
@@ -174,7 +191,8 @@ def scan(code: str) -> list[TfFinding]:
     found: list[TfFinding] = []
 
     def hit(rule: str, b: Block) -> None:
-        found.append(TfFinding(rule, C.rule_title(rule), b.address, b.line, FIX[rule]))
+        found.append(TfFinding(rule, C.rule_title(rule), b.address, b.line, FIX[rule],
+                                 SEVERITY.get(rule, "medium")))
 
     pabs = [b for b in blocks if b.type == "aws_s3_bucket_public_access_block"]
     for b in blocks:

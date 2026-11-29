@@ -672,7 +672,8 @@ def page_terraform() -> None:
                 cards.append((name, scan[key]["verdict"],
                               f"any-violation score {scan[key]['score']:.2f}"))
         live = [v for _, v, _ in cards]
-        tf_finds = scan["rules"]["findings"]
+        tf_finds = sorted(scan["rules"]["findings"], key=lambda f: (
+            SEVERITY_ORDER.get(f.get("severity", "medium"), 2), f["line"]))
         overall_verdict(sum(bool(v) for v in live), len(live), "Has violations", "Looks clean",
                         f"{tf_finds[0]['fix']} ({tf_finds[0]['resource']}, line {tf_finds[0]['line']})"
                         if tf_finds else "")
@@ -684,9 +685,9 @@ def page_terraform() -> None:
         st.markdown("Resources found: " + chips(scan["resources"][:10]), unsafe_allow_html=True)
         st.subheader("Rule findings")
         if scan["rules"]["findings"]:
-            finding_cards([{"title": f["title"],
+            finding_cards([{"severity": f.get("severity"), "title": f["title"],
                             "meta": f"{f['rule_id']} &middot; {f['resource']} &middot; line {f['line']}",
-                            "detail": "", "fix": f["fix"]} for f in scan["rules"]["findings"]])
+                            "detail": "", "fix": f["fix"]} for f in tf_finds])
         else:
             st.write("No rule fired.")
 
