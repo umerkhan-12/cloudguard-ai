@@ -23,6 +23,8 @@ scanner's wildcard rule. Models are trained and tested on the real data as well 
 
 ## Live demo
 
+**https://cloudguardai.streamlit.app**
+
 The GUI is deployed on Streamlit Community Cloud from this repository (`app/streamlit_app.py`,
 `requirements.txt`). Rules, XGBoost and TF-IDF run live there; CodeBERT and the LoRA model are
 shown as their recorded predictions. GPU training needs `pip install -r requirements-train.txt`.

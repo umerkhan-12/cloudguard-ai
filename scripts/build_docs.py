@@ -22,6 +22,7 @@ RES = ROOT / "results"
 DOCS = ROOT / "docs"
 FIG = DOCS / "figures"
 REPO = "https://github.com/umerkhan-12/cloudguard-ai"
+APP = "https://cloudguardai.streamlit.app"
 
 # Fill these in before submitting (also editable directly in Word).
 COURSE = "Generative AI"
@@ -336,7 +337,7 @@ def title_page(d, kind):
     for row in t.rows:
         row.cells[0].width, row.cells[1].width = Cm(6), Cm(5)
     d.add_paragraph()
-    for lead, val in (("Instructor: ", INSTRUCTOR), ("GitHub repository: ", REPO), ("Date: ", DATE)):
+    for lead, val in (("Instructor: ", INSTRUCTOR), ("GitHub repository: ", REPO), ("Live demo: ", APP), ("Date: ", DATE)):
         p = d.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.add_run(lead).bold = True
@@ -647,7 +648,8 @@ def build_report():
             "the labels come from rule-based scanners, a model can imitate them but cannot be shown to beat them here.")
 
     d.add_heading("7. The GUI application", 1)
-    para(d, "app/streamlit_app.py is a Streamlit application (run: streamlit run app/streamlit_app.py). Pages:")
+    para(d, f"app/streamlit_app.py is a Streamlit application, deployed on Streamlit Community Cloud at {APP} "
+            "(locally: streamlit run app/streamlit_app.py). Pages:")
     bullets(d, [
         ("Overview: ", "the four detector families and headline numbers."),
         ("IAM policy scanner: ", "pick a test or challenge policy or paste your own; every detector's verdict "
@@ -706,6 +708,7 @@ def build_report():
 
     d.add_heading("12. Repository and reproduction", 1)
     para(d, f"Repository: {REPO}")
+    para(d, f"Live demo: {APP}")
     bullets(d, [
         "data/ - all datasets (data/README.md lists sources and licences)",
         "notebooks/ - the Colab training notebook and the executed notebooks of the runs",

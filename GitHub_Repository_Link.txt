@@ -5,6 +5,9 @@ Instructor: Dr. Usman Ali
 GitHub repository:
 https://github.com/umerkhan-12/cloudguard-ai
 
+Live demo (deployed app):
+https://cloudguardai.streamlit.app
+
 Group members:
 Umer Khan (23K-0798)
 Ali Bhutto (23K-0730)
