@@ -1,7 +1,11 @@
 __pycache__/
 *.pyc
 data/raw/iac_violation/aws_train.csv
-artifacts/
+# large fine-tuned models stay out of git; the small classical models are committed for the deployed app
+artifacts/**/codebert/
+artifacts/**/llm_lora*/
+artifacts/**/*.safetensors
+artifacts/**/*.bin
 cloudguard_colab.zip
 .claude/
 .pytest_cache/

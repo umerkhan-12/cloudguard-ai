@@ -1,12 +1,7 @@
-# Core (rules, classical ML, GUI) - enough to run the app locally
+# Runs the GUI, the rules and the classical models (also what the cloud deployment installs)
 numpy
 pandas
 scikit-learn
 xgboost
 streamlit>=1.50
 altair
-
-# Only needed for the GPU training steps (Colab already has torch + transformers)
-torch
-transformers
-peft

@@ -15,7 +15,7 @@ OUT = ROOT / "cloudguard_colab.zip"
 INCLUDE = [*sorted((ROOT / "cloudguard").glob("*.py")),
            ROOT / "data" / "processed" / "iam_splits.json",
            ROOT / "data" / "ood" / "iam_challenge.json",
-           ROOT / "requirements.txt"]
+           ROOT / "requirements.txt", ROOT / "requirements-train.txt"]
 
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
     for path in INCLUDE:

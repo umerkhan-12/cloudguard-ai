@@ -1,0 +1,5 @@
+# Everything in requirements.txt plus the GPU training stack (Colab already has torch + transformers)
+-r requirements.txt
+torch
+transformers
+peft

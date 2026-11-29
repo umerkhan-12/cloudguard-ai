@@ -21,6 +21,12 @@ scanner's wildcard rule. Models are trained and tested on the real data as well 
 **Submission documents** (report, proposal, references) are in [`docs/`](docs/); all datasets are in
 [`data/`](data/README.md); the executed Colab notebooks are in [`notebooks/`](notebooks/).
 
+## Live demo
+
+The GUI is deployed on Streamlit Community Cloud from this repository (`app/streamlit_app.py`,
+`requirements.txt`). Rules, XGBoost and TF-IDF run live there; CodeBERT and the LoRA model are
+shown as their recorded predictions. GPU training needs `pip install -r requirements-train.txt`.
+
 ## Quick start (your PC, no GPU needed)
 
 ```bash
