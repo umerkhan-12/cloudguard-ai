@@ -521,14 +521,15 @@ def page_iam() -> None:
             why["Feature"] = why.apply(lambda r: f"{r['feature']} = {r['value']:g}", axis=1)
             chart = alt.Chart(why).mark_bar(height=16, cornerRadiusEnd=4).encode(
                 y=alt.Y("Feature:N", sort=None, title=None,
-                        axis=alt.Axis(labelLimit=340, labelColor=INK, ticks=False, domain=False)),
+                        axis=alt.Axis(labelLimit=340, labelColor=INK, ticks=False, domain=False,
+                                      labelOverlap=False, labelFontSize=12)),
                 x=alt.X("effect:Q", title="contribution to the risk score (log-odds)",
                         axis=alt.Axis(gridColor=GRID, labelColor=MUTED, titleColor=MUTED)),
                 color=alt.Color("Direction:N", title=None, scale=alt.Scale(
                     domain=["raises risk", "lowers risk"],
                     range=["#eb6834", "#2a78d6"]), legend=alt.Legend(orient="top")),
                 tooltip=["Feature", alt.Tooltip("effect:Q", format="+.2f"), "Direction"],
-            ).properties(height=34 * len(why) + 60).configure_view(stroke=None)
+            ).properties(height=44 * len(why) + 70).configure_view(stroke=None)
             st.altair_chart(chart, width="stretch")
     if "tfidf" in scan and scan["tfidf"]["why"]:
         with st.expander("Tokens the text model reacted to"):
@@ -609,14 +610,15 @@ def page_real_iam() -> None:
         why["Feature"] = why.apply(lambda r: f"{r['feature']} = {r['value']:g}", axis=1)
         st.altair_chart(alt.Chart(why).mark_bar(height=16, cornerRadiusEnd=4).encode(
             y=alt.Y("Feature:N", sort=None, title=None,
-                    axis=alt.Axis(labelLimit=340, labelColor=INK, ticks=False, domain=False)),
+                    axis=alt.Axis(labelLimit=340, labelColor=INK, ticks=False, domain=False,
+                                      labelOverlap=False, labelFontSize=12)),
             x=alt.X("effect:Q", title="contribution (log-odds)",
                     axis=alt.Axis(gridColor=GRID, labelColor=MUTED, titleColor=MUTED)),
             color=alt.Color("Direction:N", title=None, scale=alt.Scale(
                 domain=["raises risk", "lowers risk"], range=["#eb6834", "#2a78d6"]),
                 legend=alt.Legend(orient="top")),
             tooltip=["Feature", alt.Tooltip("effect:Q", format="+.2f"), "Direction"],
-        ).properties(height=34 * len(why) + 60).configure_view(stroke=None), width="stretch")
+        ).properties(height=44 * len(why) + 70).configure_view(stroke=None), width="stretch")
 
 
 # ------------------------------------------------------- Terraform scanner
